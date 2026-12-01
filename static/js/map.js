@@ -429,7 +429,7 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
-            if(distance<=50){
+            if(distance<=500){
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
