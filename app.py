@@ -10,6 +10,7 @@ from flask import (
     g
 )
 import os
+import math
 
 from supabase import create_client, Client
 from dotenv import load_dotenv
@@ -445,6 +446,339 @@ def update_designated_shelter():
         return jsonify({
             "success": False,
             "message": "指定避難所の登録に失敗しました。"
+        }), 500
+
+
+# ========================================
+# おすすめ避難所の判定
+# ========================================
+
+def calculate_distance(lat1, lng1, lat2, lng2):
+    """2地点間の直線距離をメートルで計算する"""
+    earth_radius = 6371000
+
+    lat1 = math.radians(lat1)
+    lat2 = math.radians(lat2)
+    dlat = lat2 - lat1
+    dlng = math.radians(lng2 - lng1)
+
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2)
+        * math.sin(dlng / 2) ** 2
+    )
+
+    return earth_radius * 2 * math.atan2(
+        math.sqrt(a), math.sqrt(1 - a)
+    )
+
+
+@app.route('/api/recommend-shelters', methods=['POST'])
+@login_required
+def recommend_shelters():
+
+    # 避難者のみ利用可能
+    if g.current_user["role"] != "evacuee":
+        return jsonify({
+            "success": False,
+            "message": "避難者のみ利用できます。"
+        }), 403
+
+    try:
+        # 現在地を取得
+        data = request.get_json(silent=True) or {}
+
+        try:
+            user_lat = float(data.get("latitude"))
+            user_lng = float(data.get("longitude"))
+        except (TypeError, ValueError):
+            return jsonify({
+                "success": False,
+                "message": "現在地の情報が正しくありません。"
+            }), 400
+
+        if not (-90 <= user_lat <= 90 and -180 <= user_lng <= 180):
+            return jsonify({
+                "success": False,
+                "message": "現在地の情報が正しくありません。"
+            }), 400
+
+        # 指定避難所を取得
+        designated_id = g.current_user["designated_shelter_id"]
+
+        if not designated_id:
+            return jsonify({
+                "success": False,
+                "message": "先に指定避難所を登録してください。"
+            }), 400
+
+        designated_response = (
+            supabase.table("shelters")
+            .select("common_id, shelter_name, address, latitude, longitude")
+            .eq("common_id", designated_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not designated_response.data:
+            return jsonify({
+                "success": False,
+                "message": "指定避難所が見つかりません。"
+            }), 404
+
+        designated = designated_response.data[0]
+
+        # 指定避難所までの距離
+        designated_distance = calculate_distance(
+            user_lat,
+            user_lng,
+            float(designated["latitude"]),
+            float(designated["longitude"])
+        )
+
+        # 避難所情報をすべて取得
+        shelters = []
+        start = 0
+        batch_size = 500
+
+        while True:
+            response = (
+                supabase.table("shelters")
+                .select("common_id, shelter_name, address, latitude, longitude")
+                .range(start, start + batch_size - 1)
+                .execute()
+            )
+
+            shelters.extend(response.data)
+
+            if len(response.data) < batch_size:
+                break
+
+            start += batch_size
+
+        # 人数・収容人数を取得
+        statuses = []
+        start = 0
+
+        while True:
+            response = (
+                supabase.table("shelter_status")
+                .select("common_id, current_people, capacity")
+                .range(start, start + batch_size - 1)
+                .execute()
+            )
+
+            statuses.extend(response.data)
+
+            if len(response.data) < batch_size:
+                break
+
+            start += batch_size
+
+        status_map = {
+            item["common_id"]: item
+            for item in statuses
+        }
+
+        # おすすめ候補を作成
+        candidates = []
+
+        designated_status = status_map.get(designated_id)
+
+        if designated_status:
+            designated_people = int(
+                designated_status.get("current_people") or 0
+            )
+            designated_capacity = int(
+                designated_status.get("capacity") or 0
+            )
+
+            if designated_capacity <= 0:
+                designated_crowding = "unknown"
+            elif designated_people >= designated_capacity:
+                designated_crowding = "full"
+            elif designated_people / designated_capacity >= 0.5:
+                designated_crowding = "crowded"
+            else:
+                designated_crowding = "available"
+        else:
+            designated_crowding = "unknown"
+
+        for shelter in shelters:
+
+            # 指定避難所は別枠で扱う
+            if shelter["common_id"] == designated_id:
+                continue
+
+            status = status_map.get(shelter["common_id"])
+
+            # ステータス未登録は候補から除外
+            if not status:
+                continue
+
+            people = int(status.get("current_people") or 0)
+            capacity = int(status.get("capacity") or 0)
+
+            # 収容人数が不明な避難所は除外
+            if capacity <= 0:
+                continue
+
+            # 満員の避難所は除外
+            if people >= capacity:
+                continue
+
+            # 座標がない避難所は除外
+            if shelter.get("latitude") is None or shelter.get("longitude") is None:
+                continue
+
+            remaining = capacity - people
+            crowding_rate = people / capacity
+
+            distance = calculate_distance(
+                user_lat,
+                user_lng,
+                float(shelter["latitude"]),
+                float(shelter["longitude"])
+            )
+
+            crowding_class = (
+                "crowded" if crowding_rate >= 0.5 else "available"
+            )
+
+            candidates.append({
+                "common_id": shelter["common_id"],
+                "shelter_name": shelter["shelter_name"],
+                "address": shelter.get("address"),
+                "latitude": float(shelter["latitude"]),
+                "longitude": float(shelter["longitude"]),
+                "distance": distance,
+                "remaining": remaining,
+                "crowding_rate": crowding_rate,
+                "crowding_class": crowding_class
+            })
+
+        # ========================================
+        # スコア計算
+        # ========================================
+
+        max_distance = max(
+            (item["distance"] for item in candidates),
+            default=0
+        )
+
+        max_remaining = max(
+            (item["remaining"] for item in candidates),
+            default=0
+        )
+
+        for item in candidates:
+
+            # 距離の正規化
+            distance_score = (
+                item["distance"] / max_distance
+                if max_distance > 0 else 0
+            )
+
+            # 収容余裕度の正規化
+            capacity_score = (
+                item["remaining"] / max_remaining
+                if max_remaining > 0 else 0
+            )
+
+            # 混雑率
+            crowding_rate = item["crowding_rate"]
+
+            # 総合スコア
+            score = (
+                0.5 * (1 - distance_score)
+                + 0.3 * capacity_score
+                + 0.2 * (1 - crowding_rate)
+            )
+
+            item["score"] = round(score, 4)
+            item["distance_m"] = round(item["distance"])
+
+        
+        # スコアが高い順に並べる
+        candidates.sort(
+            key=lambda x: x["score"],
+            reverse=True
+        )
+
+        # 現在地から1km以内の避難所
+        nearby_candidates = [
+            shelter
+            for shelter in candidates
+            if shelter["distance_m"] <= 1000
+        ]
+
+        # 現在地から1kmより遠い避難所
+        far_candidates = [
+            shelter
+            for shelter in candidates
+            if shelter["distance_m"] > 1000
+        ]
+
+        # 1km以内の避難所を優先し、足りない分を遠方から補う
+        selected_candidates = (
+            nearby_candidates + far_candidates
+        )[:3]
+
+        # おすすめ避難所の情報を作成
+        recommendations = []
+
+        for item in selected_candidates:
+            recommendations.append({
+                "common_id": item["common_id"],
+                "shelter_name": item["shelter_name"],
+                "address": item["address"],
+                "latitude": item["latitude"],
+                "longitude": item["longitude"],
+                "distance_m": item["distance_m"],
+                "crowding_class": item["crowding_class"],
+                "score": item["score"]
+            })
+
+
+        # ========================================
+        # 指定避難所までの距離による案内方法
+        # ========================================
+
+        if designated_distance < 500:
+            guidance = "designated"
+
+        elif designated_distance < 1000:
+            guidance = "both"
+
+        else:
+            guidance = "nearby"
+
+        # 指定避難所が満員・混雑状況不明なら
+        # 500m以内でも別の避難所を案内する
+        if designated_crowding in ("full", "unknown"):
+            guidance = "both"
+
+        return jsonify({
+            "success": True,
+            "guidance": guidance,
+            "designated_shelter": {
+                "common_id": designated["common_id"],
+                "shelter_name": designated["shelter_name"],
+                "address": designated.get("address"),
+                "latitude": float(designated["latitude"]),
+                "longitude": float(designated["longitude"]),
+                "distance_m": round(designated_distance),
+                "crowding_class": designated_crowding
+            },
+            "recommendations": recommendations
+        })
+
+    except Exception as error:
+        print("おすすめ避難所取得エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "おすすめ避難所の取得に失敗しました。"
         }), 500
 
 # 避難所の人数や物資を更新するAPI
