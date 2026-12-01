@@ -434,7 +434,7 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
-            if(distance<=500){
+            if(distance<=50){
                 shelterCount++;
                 inTime=Date.now();
                 L.circle(shelterLatlng, {
