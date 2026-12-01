@@ -359,48 +359,6 @@ function addLocateControl() {
 
         L.circle(event.latlng, radius).addTo(map);
 
-        //const shelterLatlng=L.latLng(shelter.longitude,shelter.latitude);
-        /*shelterGeoJSON.features.forEach(function(feature){
-            const coordinates=feature.geometry.coordinates;
-            const shelterLatlng=[
-                coordinates[1],
-                coordinates[0]
-            ];
-
-            return shelterLatlng
-        })*/
-
-        /*shelterGeoJSON.features.forEach(function (feature) {
-
-            // GeoJSONから座標を取得
-            const coordinates = feature.geometry.coordinates;
-
-            console.log('coordinates:', coordinates);
-            console.log('緯度:', coordinates[1]);
-            console.log('経度:', coordinates[0]);
-
-            // Leaflet形式の座標を作成
-            const shelterLatlng = L.latLng(
-                Number(coordinates[1]),
-                Number(coordinates[0])
-            );
-
-            console.log('shelterLatlng:', shelterLatlng);
-            console.log('shelterLatlng.lat:', shelterLatlng.lat);
-            console.log('shelterLatlng.lng:', shelterLatlng.lng);
-
-            // 現在地の座標も確認
-            console.log('event.latlng:', event.latlng);
-            console.log('event.latlng.lat:', event.latlng.lat);
-            console.log('event.latlng.lng:', event.latlng.lng);
-
-            // 距離計算
-            const distance = event.latlng.distanceTo(shelterLatlng);
-
-            console.log('距離:', distance, 'm');
-
-        });*/
-
             //追加実験用
         const testCurrent = L.latLng(
             event.latlng.lat,
@@ -473,24 +431,6 @@ function addLocateControl() {
 
         });
 
-        /*console.log('避難所の座標:',JSON.stringify(shelterLatlng));
-        const distance=event.latlng.distanceTo(shelterLatlng);
-
-        console.log(
-            featuer.properties.name,
-            '距離:',
-            distance,
-            'm'
-        );
-        
-        if(distance<=1000){
-            L.circle(shelterLatlng,{
-                color:'red',
-                fillColor:'#f00',
-                fillOpacity:0.2,
-                radius:1000
-            }).addTo(shelterCircles);
-        };*/
     });
 
 
