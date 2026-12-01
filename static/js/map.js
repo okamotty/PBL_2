@@ -5,10 +5,6 @@
 // 名古屋市付近を中心に地図を初期化
 const map = L.map('map').setView([35.1815, 136.9064], 13);
 
-// おすすめ避難所の判定に使用するデータ
-let shelterData = [];
-let shelterStatusData = {};
-
 // 国土地理院の地図タイルを表示
 L.tileLayer(
     'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',
@@ -67,10 +63,6 @@ async function loadShelters() {
 
         const shelters = await sheltersResponse.json();
         const statusData = await statusResponse.json();
-
-        // おすすめ避難所の判定にも利用する
-        shelterData = shelters;
-        shelterStatusData = statusData;
 
         // Leafletで利用できるGeoJSON形式に変換
         const geojson = {
@@ -538,34 +530,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     );
 });
 
+
 // ========================================
 // おすすめ避難所機能
 // ========================================
-
-// 2地点間の距離を計算する（メートル）
-function calculateDistance(lat1, lng1, lat2, lng2) {
-
-    const R = 6371000;
-
-    const toRad = degree => degree * Math.PI / 180;
-
-    const dLat = toRad(lat2 - lat1);
-    const dLng = toRad(lng2 - lng1);
-
-    const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) *
-        Math.cos(toRad(lat2)) *
-        Math.sin(dLng / 2) ** 2;
-
-    const c = 2 * Math.atan2(
-        Math.sqrt(a),
-        Math.sqrt(1 - a)
-    );
-
-    return R * c;
-}
-
 
 // 距離を見やすい形式に変換
 function formatDistance(distance) {
@@ -578,140 +546,130 @@ function formatDistance(distance) {
 }
 
 
-// おすすめ避難所を検索
-function findRecommendedShelters(userLat, userLng) {
+// 避難所カードを作成
+function createRecommendationCard(shelter, index, isDesignated = false) {
 
-    const recommendations = shelterData
-        .filter(shelter => {
+    const card = document.createElement('div');
+    card.className = 'recommend-card';
 
-            // 位置情報がない避難所は除外
-            if (
-                shelter.latitude == null ||
-                shelter.longitude == null
-            ) {
-                return false;
-            }
+    const title = document.createElement('h3');
 
-            const status =
-                shelterStatusData[shelter.common_id];
+    if (isDesignated) {
+        title.textContent = `指定避難所：${shelter.shelter_name}`;
+    } else {
+        title.textContent = `${index + 1}. ${shelter.shelter_name}`;
+    }
 
-            if (!status) {
-                return false;
-            }
+    const address = document.createElement('p');
+    address.textContent =
+        `住所：${shelter.address || '住所未登録'}`;
 
-            // 満員・未設定の避難所は除外
-            const crowding = getCrowdingInfo(status);
+    const distance = document.createElement('p');
+    distance.textContent =
+        `現在地から：約${formatDistance(shelter.distance_m)}`;
 
-            return (
-                crowding.className === 'available' ||
-                crowding.className === 'crowded'
-            );
-        })
-        .map(shelter => {
+    const crowdingLabels = {
+        available: '空きあり',
+        crowded: 'やや混雑',
+        full: '満員',
+        unknown: '未設定'
+    };
 
-            const distance = calculateDistance(
-                userLat,
-                userLng,
-                Number(shelter.latitude),
-                Number(shelter.longitude)
-            );
+    const crowding = document.createElement('p');
+    crowding.textContent =
+        `混雑状況：${crowdingLabels[shelter.crowding_class] || '未設定'}`;
 
-            const crowding = getCrowdingInfo(
-                shelterStatusData[shelter.common_id]
-            );
-
-            return {
-                ...shelter,
-                distance: distance,
-                crowding: crowding
-            };
-        });
-
-    // 距離が近い順に並べる
-    recommendations.sort(
-        (a, b) => a.distance - b.distance
+    card.append(
+        title,
+        address,
+        distance,
+        crowding
     );
 
-    // 上位3件を返す
-    return recommendations.slice(0, 3);
+    // クリックすると地図上で避難所の場所を表示
+    card.addEventListener('click', () => {
+
+        map.setView(
+            [
+                Number(shelter.latitude),
+                Number(shelter.longitude)
+            ],
+            17
+        );
+
+    });
+
+    return card;
 }
 
 
 // おすすめ避難所を画面に表示
-function displayRecommendations(recommendations) {
+function displayRecommendations(data) {
 
-    const list = document.getElementById(
-        'recommend-list'
-    );
-
-    const message = document.getElementById(
-        'recommend-message'
-    );
+    const list = document.getElementById('recommend-list');
+    const message = document.getElementById('recommend-message');
 
     list.replaceChildren();
 
-    if (recommendations.length === 0) {
+    const designated = data.designated_shelter;
+    const recommendations = data.recommendations || [];
+
+    // 案内方法に応じて表示内容を変更
+    if (data.guidance === 'designated') {
 
         message.textContent =
-            '現在、おすすめできる避難所が見つかりませんでした。';
+            '指定避難所が近くにあります。指定避難所への避難を案内します。';
+
+        list.appendChild(
+            createRecommendationCard(designated, 0, true)
+        );
 
         return;
     }
 
-    message.textContent =
-        `${recommendations.length}件の避難所が見つかりました。`;
+    if (data.guidance === 'both') {
 
-    recommendations.forEach((shelter, index) => {
+        message.textContent =
+            '指定避難所と、周辺のおすすめ避難所を表示しています。';
 
-        const card = document.createElement('div');
-        card.className = 'recommend-card';
-
-        const title = document.createElement('h3');
-        title.textContent =
-            `${index + 1}. ${shelter.shelter_name}`;
-
-        const address = document.createElement('p');
-        address.textContent =
-            `住所：${shelter.address || '住所未登録'}`;
-
-        const distance = document.createElement('p');
-        distance.textContent =
-            `現在地から：約${formatDistance(shelter.distance)}`;
-
-        const crowding = document.createElement('p');
-        crowding.textContent =
-            `混雑状況：${shelter.crowding.label}`;
-
-        card.append(
-            title,
-            address,
-            distance,
-            crowding
+        list.appendChild(
+            createRecommendationCard(designated, 0, true)
         );
 
-        // クリックすると地図上で避難所の場所を表示
-        card.addEventListener('click', () => {
+    } else if (data.guidance === 'nearby') {
 
-            map.setView(
-                [
-                    Number(shelter.latitude),
-                    Number(shelter.longitude)
-                ],
-                17
-            );
-        });
+        message.textContent =
+            '指定避難所が遠いため、現在地からおすすめの避難所を表示しています。';
 
-        list.appendChild(card);
+    }
+
+    // おすすめ避難所がない場合
+    if (recommendations.length === 0) {
+
+        const noResult = document.createElement('p');
+
+        noResult.textContent =
+            '現在、おすすめできる避難所が見つかりませんでした。';
+
+        list.appendChild(noResult);
+
+        return;
+    }
+
+    // おすすめ避難所を表示
+    recommendations.forEach((shelter, index) => {
+
+        list.appendChild(
+            createRecommendationCard(shelter, index)
+        );
+
     });
 }
-
 
 // おすすめ避難所の検索ボタン
 document.addEventListener('DOMContentLoaded', function () {
 
-    const button = document.getElementById(
-        'recommend-button'
-    );
+    const button = document.getElementById('recommend-button');
 
     if (!button) {
         return;
@@ -719,17 +677,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     button.addEventListener('click', function () {
 
-        const message = document.getElementById(
-            'recommend-message'
-        );
-
-        if (shelterData.length === 0) {
-
-            message.textContent =
-                '避難所データを読み込んでいます。少し待ってから再度お試しください。';
-
-            return;
-        }
+        const message = document.getElementById('recommend-message');
 
         if (!navigator.geolocation) {
 
@@ -739,39 +687,72 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        message.textContent =
-            '現在地を取得しています...';
+        message.textContent = '現在地を取得しています...';
+
+        button.disabled = true;
 
         navigator.geolocation.getCurrentPosition(
 
-            function (position) {
+            async function (position) {
 
-                const userLat =
-                    position.coords.latitude;
+                const userLat = position.coords.latitude;
+                const userLng = position.coords.longitude;
 
-                const userLng =
-                    position.coords.longitude;
+                message.textContent =
+                    'おすすめの避難所を検索しています...';
 
-                const recommendations =
-                    findRecommendedShelters(
-                        userLat,
-                        userLng
-                    );
+                try {
 
-                displayRecommendations(
-                    recommendations
-                );
+                    // Flask APIに現在地を送信
+                    const response = await fetch('/api/recommend-shelters', {
+
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+
+                        body: JSON.stringify({
+                            latitude: userLat,
+                            longitude: userLng
+                        })
+
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(
+                            data.message || 'おすすめ避難所を取得できませんでした。'
+                        );
+                    }
+
+                    // 結果を画面に表示
+                    displayRecommendations(data);
+
+                } catch (error) {
+
+                    console.error('おすすめ避難所取得エラー:', error);
+
+                    message.textContent = error.message;
+
+                } finally {
+
+                    button.disabled = false;
+
+                }
+
             },
 
             function (error) {
 
-                console.error(
-                    '位置情報取得エラー:',
-                    error
-                );
+                console.error('位置情報取得エラー:', error);
 
                 message.textContent =
                     '現在地を取得できませんでした。ブラウザの位置情報を許可してください。';
+
+                button.disabled = false;
+
             },
 
             {
@@ -779,8 +760,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 timeout: 10000,
                 maximumAge: 60000
             }
+
         );
+
     });
+
 });
 
 // ========================================
