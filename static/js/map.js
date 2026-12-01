@@ -376,6 +376,7 @@ function addLocateControl() {
 
         let shelterCount=0;
         let inTime=0;
+        let outTime=0;
 
         shelterGeoJSON.features.forEach(function (feature, index) {
 
@@ -446,8 +447,10 @@ function addLocateControl() {
 
         });
 
+        outTime=Date.now();
         console.log('回数：', shelterCount);
-        console.log('時間：',inTime);
+        console.log('入所時間：',inTime);
+        console.log('退所時間：',outTime);
 
     });
 
