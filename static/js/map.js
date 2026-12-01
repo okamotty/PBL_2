@@ -429,13 +429,20 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
+            const shelterCount=0;
+            const inShelter=0;
             if(distance<=50){
+                shelterCount++;
+                inShelter=1;
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
                     fillOpacity: 0.2,
                     radius: 50
                 }).addTo(shelterCircles);
+            }
+            else{
+                inShelter=0;
             }
 
         });
