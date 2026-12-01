@@ -429,7 +429,7 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
-            const now=new Date();
+            //const now=new Date();
             const shelterCount=0;
             const inShelter=0;
             const outShelter=0;
