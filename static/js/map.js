@@ -373,6 +373,9 @@ function addLocateControl() {
             testCurrent.distanceTo(testShelter)
         );
 
+
+        const shelterCount=0;
+
         shelterGeoJSON.features.forEach(function (feature, index) {
 
             console.log('処理中の避難所番号:', index);
@@ -430,6 +433,7 @@ function addLocateControl() {
             }
 
             if(distance<=500){
+                shelterCount++;
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
@@ -439,6 +443,8 @@ function addLocateControl() {
             }
 
         });
+
+        console.log('回数：', shelterCount);
 
     });
 
