@@ -116,7 +116,7 @@ function getCrowdingInfo(status) {
         const classes = {
             available: {
                 className: 'available',
-                label: '空きあり',
+                label: '余裕あり',
                 rate: null
             },
             crowded: {
@@ -126,7 +126,7 @@ function getCrowdingInfo(status) {
             },
             full: {
                 className: 'full',
-                label: '満員',
+                label: '満員に近い',
                 rate: null
             },
             unknown: {
@@ -153,15 +153,15 @@ function getCrowdingInfo(status) {
 
     const rate = people / capacity * 100;
 
-    if (rate >= 100) {
+    if (rate >= 90) {
         return {
             className: 'full',
-            label: '満員',
+            label: '満員に近い',
             rate: Math.round(rate)
         };
     }
 
-    if (rate >= 50) {
+    if (rate >= 60) {
         return {
             className: 'crowded',
             label: 'やや混雑',
@@ -171,7 +171,7 @@ function getCrowdingInfo(status) {
 
     return {
         className: 'available',
-        label: '空きあり',
+        label: '余裕あり',
         rate: Math.round(rate)
     };
 }
@@ -346,7 +346,7 @@ function addCrowdingLegend() {
 
             <div class="legend-item">
                 <span class="legend-color legend-available"></span>
-                空きあり
+                余裕あり
             </div>
 
             <div class="legend-item">
@@ -356,7 +356,7 @@ function addCrowdingLegend() {
 
             <div class="legend-item">
                 <span class="legend-color legend-full"></span>
-                満員
+                満員に近い
             </div>
 
             <div class="legend-item">

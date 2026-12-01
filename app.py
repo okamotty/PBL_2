@@ -306,9 +306,9 @@ def get_status():
         else:
             rate = people / capacity * 100
 
-            if rate >= 100:
+            if rate >= 90:
                 crowding_class = "full"
-            elif rate >= 50:
+            elif rate >= 60:
                 crowding_class = "crowded"
             else:
                 crowding_class = "available"
@@ -606,9 +606,9 @@ def recommend_shelters():
 
             if designated_capacity <= 0:
                 designated_crowding = "unknown"
-            elif designated_people >= designated_capacity:
+            elif designated_people / designated_capacity >= 0.9:
                 designated_crowding = "full"
-            elif designated_people / designated_capacity >= 0.5:
+            elif designated_people / designated_capacity >= 0.6:
                 designated_crowding = "crowded"
             else:
                 designated_crowding = "available"
@@ -634,8 +634,8 @@ def recommend_shelters():
             if capacity <= 0:
                 continue
 
-            # 満員の避難所は除外
-            if people >= capacity:
+            # 混雑率90%以上の避難所はおすすめ候補から除外
+            if people / capacity >= 0.9:
                 continue
 
             # 座標がない避難所は除外
@@ -652,9 +652,12 @@ def recommend_shelters():
                 float(shelter["longitude"])
             )
 
-            crowding_class = (
-                "crowded" if crowding_rate >= 0.5 else "available"
-            )
+            if crowding_rate >= 0.9:
+                crowding_class = "full"
+            elif crowding_rate >= 0.6:
+                crowding_class = "crowded"
+            else:
+                crowding_class = "available"
 
             candidates.append({
                 "common_id": shelter["common_id"],
