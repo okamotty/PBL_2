@@ -453,7 +453,7 @@ function addLocateControl() {
         console.log('退所時間：',outTime);
         let diffTime=outTime-inTime;
         let stayTime=diffTime/1000;
-        console.log('滞在時間：,stayTime');
+        console.log('滞在時間：',stayTime);
 
     });
 
