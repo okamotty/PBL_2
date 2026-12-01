@@ -432,7 +432,7 @@ function addLocateControl() {
             //const now=new Date();
             const shelterCount=0;
             const inShelter=0;
-            const outShelter=0;
+            //const outShelter=0;
             if(distance<=50){
                 shelterCount++;
                 inShelter=Date.now();
@@ -443,7 +443,7 @@ function addLocateControl() {
                     radius: 50
                 }).addTo(shelterCircles);
             }
-            outShelter=Date.now();
+            //outShelter=Date.now();
 
         });
 
