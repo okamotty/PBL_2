@@ -425,7 +425,7 @@ function addLocateControl() {
                     color: 'red',
                     fillColor: '#f00',
                     fillOpacity: 0.2,
-                    radius: 100
+                    radius: 50
                 }).addTo(shelterCircles);
             }
 
