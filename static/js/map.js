@@ -440,7 +440,7 @@ function addLocateControl() {
                     fillOpacity: 0.2,
                     radius: 50
                 }).addTo(shelterCircles);
-                shelterCount++;
+                //shelterCount++;
                 inShelter=Date.now();
             }
             //outShelter=Date.now();
