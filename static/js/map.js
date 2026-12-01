@@ -429,6 +429,15 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
+            if(distance<=50){
+                L.circle(shelterLatlng, {
+                    color: 'green',
+                    fillColor: '#0f0',
+                    fillOpacity: 0.2,
+                    radius: 50
+                }).addTo(shelterCircles);
+            }
+
         });
 
     });
