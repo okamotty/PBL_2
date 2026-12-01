@@ -22,7 +22,7 @@
             <h1>避難所管理画面</h1>
         </div>
 
-        <a href="/" class="map-link">地図画面へ戻る</a>
+        <a href="{{ url_for('manage_map') }}" class="map-link">地図画面</a>
 
         <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
     </header>

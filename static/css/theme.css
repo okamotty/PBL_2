@@ -3,6 +3,7 @@
     --font-ud: "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
 
     --navy: #1e3a5f;
+    --header-bg: #2c6e91; /* 避難所管理画面のヘッダーと同じ色 */
     --blue: #2563eb;
     --page-bg: #eff6ff;
     --soft-bg: #eff5fa;
@@ -14,7 +15,7 @@
     --text-muted: #99a6b8;
     --text-label: #3c4963;
     --text-cancel: #64748b;
-    --text-on-navy-sub: #b2cce5;
+    --text-on-navy-sub: #d6ecf7;
 
     --line: #d9d9d9;
     --line-soft: #d0e0f7;

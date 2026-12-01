@@ -1,0 +1,604 @@
+/* ===== 全避難所の避難状況（地図）画面 ===== */
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #f1f5fa;
+    color: var(--text-strong);
+    font-family: var(--font-ud);
+}
+
+p,
+h2,
+h3 {
+    margin: 0;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 混雑状況の色（一覧の点・地図のマーカー・凡例で共通） */
+[data-level] {
+    --level-color: var(--none);
+    --level-bg: var(--none-bg);
+    --level-text: var(--none-text);
+}
+
+[data-level="available"] {
+    --level-color: var(--ok);
+    --level-bg: var(--ok-bg);
+    --level-text: var(--ok-text);
+}
+
+[data-level="crowded"] {
+    --level-color: var(--warn);
+    --level-bg: #fff1e0;
+    --level-text: #b26600;
+}
+
+[data-level="full"] {
+    --level-color: var(--danger);
+    --level-bg: var(--danger-bg);
+    --level-text: var(--danger-text);
+}
+
+.ov-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--level-color);
+}
+
+/* ----- ヘッダー ----- */
+/* 左：タイトル／中央：タブ／右：ログアウト */
+.ov-header {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 56px;
+    padding: 0 24px;
+    background-color: var(--header-bg);
+    color: white;
+}
+
+.ov-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ov-nav {
+    display: flex;
+    align-self: stretch;
+    gap: 18px;
+}
+
+.ov-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    padding: 0 7px;
+    color: #d6ecf7;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.ov-nav a.active {
+    background-color: white;
+    color: var(--header-bg);
+}
+
+.ov-logout {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: white;
+    color: var(--header-bg);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ov-nav a:focus-visible,
+.ov-logout:focus-visible,
+.ov-save:focus-visible,
+.ov-item:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: -3px;
+}
+
+/* ----- 3列のレイアウト ----- */
+.ov-layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 280px 1fr 340px;
+    padding-top: 8px;
+}
+
+/* ----- 左：避難所一覧 ----- */
+.ov-sidebar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background-color: white;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+}
+
+.ov-sidebar-top {
+    padding: 20px 20px 10px;
+}
+
+.ov-sidebar-title {
+    color: var(--text-cancel);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ov-sidebar-title span {
+    margin-left: 4px;
+    font-weight: 400;
+}
+
+.ov-search {
+    width: 100%;
+    height: 36px;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.ov-search:focus {
+    outline: none;
+    border-color: var(--blue);
+}
+
+.ov-list-message {
+    padding: 12px 20px;
+    color: var(--text-cancel);
+    font-size: 13px;
+}
+
+.ov-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.ov-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 4px;
+    padding: 10px 16px 10px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: white;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ov-item:hover {
+    background-color: #f8fafc;
+}
+
+.ov-item.selected {
+    background-color: var(--page-bg);
+    box-shadow: inset 0 0 0 2px var(--blue);
+    border-bottom-color: transparent;
+}
+
+.ov-item.selected::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background-color: var(--blue);
+}
+
+.ov-item .ov-dot {
+    grid-row: 1;
+}
+
+.ov-item-name {
+    grid-row: 1;
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ov-item-status {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--level-color);
+    font-size: 12px;
+}
+
+.ov-item-count {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    color: var(--text-cancel);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ----- 中央：地図 ----- */
+.ov-map-area {
+    position: relative;
+    min-height: 0;
+    background-color: #e0efe0;
+}
+
+.ov-map {
+    width: 100%;
+    height: 100%;
+    background-color: #e0efe0;
+}
+
+.ov-legend {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px 10px;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    font-size: 12px;
+}
+
+.ov-legend p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ov-legend .ov-dot {
+    width: 14px;
+    height: 14px;
+}
+
+.ov-legend-title {
+    font-weight: 700;
+}
+
+/* 地図のマーカー */
+.ov-marker-icon {
+    background: none;
+    border: none;
+}
+
+/* アイコン本体は大きさ0にして、丸の中心が座標に来るようにずらす */
+.ov-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -16px);
+    font-family: var(--font-ud);
+}
+
+.ov-marker.is-empty {
+    transform: translate(-50%, -6px);
+}
+
+.ov-marker.is-selected {
+    transform: translate(-50%, -21px);
+}
+
+.ov-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    border: 2px solid white;
+    border-radius: 50%;
+    background-color: var(--level-color);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 避難者がいない避難所は小さな点で表示 */
+.ov-marker.is-empty .ov-pin {
+    width: 12px;
+    height: 12px;
+    border-width: 1.5px;
+    box-shadow: none;
+}
+
+.ov-marker-label {
+    margin-top: 2px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--text-strong);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 選択中のマーカー */
+.ov-marker.is-selected .ov-pin {
+    width: 42px;
+    height: 42px;
+    font-size: 9px;
+    box-shadow:
+        0 0 0 9px color-mix(in srgb, var(--level-color) 25%, transparent),
+        2px 2px 0 9px rgba(0, 0, 0, 0.05);
+}
+
+/* ----- 右：避難所詳細 ----- */
+.ov-detail {
+    position: relative;
+    z-index: 2;
+    min-height: 0;
+    overflow-y: auto;
+    background-color: white;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.06);
+}
+
+.ov-detail-head {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 20px;
+    background-color: var(--page-bg);
+}
+
+.ov-detail-head h2 {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ov-detail-empty {
+    padding: 24px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ov-detail-body {
+    padding: 16px 20px 24px;
+}
+
+.ov-detail-name {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.ov-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    margin-top: 8px;
+    padding: 0 12px 0 8px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background-color: var(--level-bg);
+    color: var(--level-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ov-badge .ov-dot {
+    width: 10px;
+    height: 10px;
+}
+
+.ov-detail-people {
+    margin-top: 10px;
+    color: var(--text-cancel);
+    font-size: 14px;
+}
+
+.ov-meter {
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 4px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+.ov-meter-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 4px;
+    background-color: var(--level-color);
+}
+
+.ov-divider {
+    margin: 20px 0 16px;
+    border: none;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ov-section-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ov-section-hint {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.ov-field-label {
+    display: block;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ov-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    color: var(--text-cancel);
+    font-size: 14px;
+}
+
+.ov-field input {
+    width: 200px;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+    background-color: #f1f5fa;
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ov-field input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.ov-field input[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+.ov-save {
+    width: 100%;
+    height: 52px;
+    margin-top: 24px;
+    border-radius: 12px;
+    background-color: var(--blue);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ov-save:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.ov-message {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.ov-message.success {
+    color: var(--ok-text);
+}
+
+.ov-message.error {
+    color: var(--danger);
+}
+
+.ov-updated {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* ----- 狭い画面：地図 → 詳細 → 一覧 の縦並び ----- */
+@media screen and (max-width: 1000px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .ov-header {
+        display: flex;
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px 16px;
+        row-gap: 8px;
+    }
+
+    .ov-title {
+        margin-right: 12px;
+        font-size: 16px;
+    }
+
+    .ov-logout {
+        margin-left: auto;
+    }
+
+    .ov-nav {
+        order: 3;
+        width: 100%;
+        height: 40px;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .ov-nav a {
+        flex: 1;
+    }
+
+    .ov-layout {
+        grid-template-columns: 1fr;
+        padding-top: 0;
+    }
+
+    .ov-map-area {
+        order: 1;
+        height: 55vh;
+    }
+
+    .ov-detail {
+        order: 2;
+        overflow: visible;
+    }
+
+    .ov-sidebar {
+        order: 3;
+        max-height: 70vh;
+    }
+}
