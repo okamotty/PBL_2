@@ -375,6 +375,7 @@ function addLocateControl() {
 
 
         let shelterCount=0;
+        let inTime=0;
 
         shelterGeoJSON.features.forEach(function (feature, index) {
 
@@ -434,6 +435,7 @@ function addLocateControl() {
 
             if(distance<=500){
                 shelterCount++;
+                inTime=Date.now();
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
@@ -445,6 +447,7 @@ function addLocateControl() {
         });
 
         console.log('回数：', shelterCount);
+        console.log('時間：',inTime);
 
     });
 
