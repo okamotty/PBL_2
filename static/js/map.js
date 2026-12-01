@@ -433,7 +433,7 @@ function addLocateControl() {
             const shelterCount=0;
             const inShelter=0;
             //const outShelter=0;
-            if(distance<=50){
+            if(distance<=500){
                 shelterCount++;
                 inShelter=Date.now();
                 L.circle(shelterLatlng, {
