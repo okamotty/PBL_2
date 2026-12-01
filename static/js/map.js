@@ -434,14 +434,14 @@ function addLocateControl() {
             const inShelter=0;
             //const outShelter=0;
             if(distance<=500){
-                shelterCount++;
-                inShelter=Date.now();
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
                     fillOpacity: 0.2,
                     radius: 50
                 }).addTo(shelterCircles);
+                shelterCount++;
+                inShelter=Date.now();
             }
             //outShelter=Date.now();
 
