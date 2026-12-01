@@ -28,19 +28,13 @@ button {
     align-items: center;
     height: 60px;
     padding: 0 24px;
-    background-color: var(--navy);
+    background-color: var(--header-bg);
     color: white;
 }
 
 .app-title {
     font-size: 16px;
     font-weight: 700;
-}
-
-.app-subtitle {
-    margin-top: 6px;
-    color: var(--text-on-navy-sub);
-    font-size: 11px;
 }
 
 .app-nav {
@@ -61,7 +55,7 @@ button {
 
 .app-nav a.active {
     background-color: white;
-    color: var(--navy);
+    color: var(--header-bg);
     font-weight: 700;
 }
 

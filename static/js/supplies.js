@@ -284,6 +284,11 @@ function selectShelter(commonId) {
     const url = new URL(location.href);
     url.searchParams.set('id', selectedId);
     history.replaceState(null, '', url);
+
+    // 「地図」タブを押したら、同じ避難所が選ばれた状態で開くようにする
+    const mapLink = document.getElementById('nav-map');
+    mapLink.href =
+        `${mapLink.dataset.baseUrl}?id=${encodeURIComponent(selectedId)}`;
 }
 
 // 1行分の計算結果を表示する

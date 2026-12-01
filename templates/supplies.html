@@ -21,10 +21,12 @@
         <!-- PC -->
         <div class="app-brand pc-only">
             <p class="app-title">避難所ステータスシステム</p>
-            <p class="app-subtitle">行政・スタッフ管理画面</p>
         </div>
 
         <nav class="app-nav pc-only" aria-label="管理メニュー">
+            <a href="{{ url_for('manage_map') }}"
+               id="nav-map"
+               data-base-url="{{ url_for('manage_map') }}">地図</a>
             <a href="{{ url_for('manage') }}">リスト</a>
             <a href="{{ url_for('manage_supplies') }}"
                 class="active"

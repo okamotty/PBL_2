@@ -212,6 +212,17 @@ def manage():
 
     return render_template("manage.html")
 
+# 全避難所の避難状況（地図）画面
+@app.route('/manage/map')
+@login_required
+def manage_map():
+
+    # 避難者は管理用の地図画面を利用できない
+    if g.current_user["role"] != "admin":
+        return redirect(url_for("index"))
+
+    return render_template("overview.html")
+
 # 物資更新画面
 @app.route('/manage/supplies')
 @login_required

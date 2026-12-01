@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>避難状況マップ | 避難所ステータスシステム</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+
+    <!-- LeafletのCSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/overview.css') }}">
+</head>
+<body>
+
+    <header class="ov-header">
+        <p class="ov-title">避難所ステータスシステム</p>
+
+        <nav class="ov-nav" aria-label="管理メニュー">
+            <a href="{{ url_for('manage_map') }}"
+               class="active"
+               aria-current="page">地図</a>
+            <a href="{{ url_for('manage') }}">リスト</a>
+            <a href="{{ url_for('manage_supplies') }}"
+               id="nav-supplies"
+               data-base-url="{{ url_for('manage_supplies') }}">物資管理</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="ov-logout">ログアウト</a>
+    </header>
+
+    <main class="ov-layout">
+
+        <!-- 左：避難所一覧 -->
+        <aside class="ov-sidebar" aria-label="避難所一覧">
+            <div class="ov-sidebar-top">
+                <h2 class="ov-sidebar-title">
+                    避難所一覧
+                    <span id="list-count"></span>
+                </h2>
+
+                <input type="search"
+                       id="list-search"
+                       class="ov-search"
+                       placeholder="避難所名・住所で検索"
+                       aria-label="避難所名・住所で検索">
+            </div>
+
+            <p id="list-message" class="ov-list-message">
+                避難所情報を読み込んでいます...
+            </p>
+
+            <ul id="shelter-list" class="ov-list"></ul>
+        </aside>
+
+        <!-- 中央：地図 -->
+        <section class="ov-map-area" aria-label="避難所の地図">
+            <div id="map" class="ov-map"></div>
+
+            <div class="ov-legend">
+                <p class="ov-legend-title">避難所の状況</p>
+                <p><span class="ov-dot" data-level="available"></span>空きあり</p>
+                <p><span class="ov-dot" data-level="crowded"></span>やや混雑</p>
+                <p><span class="ov-dot" data-level="full"></span>満員</p>
+                <p><span class="ov-dot" data-level="unknown"></span>未設定</p>
+            </div>
+        </section>
+
+        <!-- 右：避難所詳細 -->
+        <aside class="ov-detail" aria-label="避難所詳細">
+            <div class="ov-detail-head">
+                <h2>避難所詳細</h2>
+            </div>
+
+            <p id="detail-empty" class="ov-detail-empty">
+                地図または一覧から避難所を選択してください
+            </p>
+
+            <div id="detail-body" class="ov-detail-body hidden">
+                <h3 id="detail-name" class="ov-detail-name"></h3>
+
+                <span id="detail-badge" class="ov-badge">
+                    <span class="ov-dot"></span>
+                    <span id="detail-badge-text"></span>
+                </span>
+
+                <p id="detail-people" class="ov-detail-people"></p>
+
+                <div class="ov-meter">
+                    <div id="detail-meter" class="ov-meter-fill"></div>
+                </div>
+
+                <hr class="ov-divider">
+
+                <h3 class="ov-section-title">物資の更新</h3>
+                <p class="ov-section-hint">保存するとすぐにデータベースへ反映されます</p>
+
+                <label class="ov-field-label" for="detail-water">水</label>
+                <div class="ov-field">
+                    <input type="number" id="detail-water"
+                           inputmode="numeric" min="0" step="1">
+                    <span>L</span>
+                </div>
+
+                <label class="ov-field-label" for="detail-food">食料</label>
+                <div class="ov-field">
+                    <input type="number" id="detail-food"
+                           inputmode="numeric" min="0" step="1">
+                    <span>食</span>
+                </div>
+
+                <label class="ov-field-label" for="detail-blanket">毛布</label>
+                <div class="ov-field">
+                    <input type="number" id="detail-blanket"
+                           inputmode="numeric" min="0" step="1">
+                    <span>枚</span>
+                </div>
+
+                <button type="button" id="detail-save" class="ov-save">
+                    物資を更新する
+                </button>
+
+                <p id="detail-message" class="ov-message" role="status"></p>
+                <p id="detail-updated" class="ov-updated"></p>
+            </div>
+        </aside>
+
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/overview.js') }}"></script>
+
+</body>
+</html>
