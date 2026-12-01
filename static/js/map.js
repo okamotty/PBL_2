@@ -374,7 +374,7 @@ function addLocateControl() {
         );
 
 
-        const shelterCount=0;
+        let shelterCount=0;
 
         shelterGeoJSON.features.forEach(function (feature, index) {
 
