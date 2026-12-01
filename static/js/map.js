@@ -429,11 +429,13 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
+            const now=new Date();
             const shelterCount=0;
             const inShelter=0;
+            const outShelter=0;
             if(distance<=50){
                 shelterCount++;
-                inShelter=1;
+                inShelter=Date.now();
                 L.circle(shelterLatlng, {
                     color: 'green',
                     fillColor: '#0f0',
@@ -441,6 +443,7 @@ function addLocateControl() {
                     radius: 50
                 }).addTo(shelterCircles);
             }
+            outShelter=Date.now();
 
         });
 
