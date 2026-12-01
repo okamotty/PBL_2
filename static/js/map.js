@@ -451,6 +451,9 @@ function addLocateControl() {
         console.log('回数：', shelterCount);
         console.log('入所時間：',inTime);
         console.log('退所時間：',outTime);
+        let diffTime=outTime-inTime;
+        let stayTime=diffTime/1000;
+        console.log('滞在時間：,stayTime');
 
     });
 
