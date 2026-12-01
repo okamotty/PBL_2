@@ -373,6 +373,9 @@ function addLocateControl() {
             testCurrent.distanceTo(testShelter)
         );
 
+        const shelterCount=0;
+        const inShelter=0;
+
         shelterGeoJSON.features.forEach(function (feature, index) {
 
             console.log('処理中の避難所番号:', index);
@@ -429,9 +432,6 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
-            //const now=new Date();
-            const shelterCount=0;
-            const inShelter=0;
             //const outShelter=0;
             if(distance<=500){
                 L.circle(shelterLatlng, {
@@ -441,7 +441,7 @@ function addLocateControl() {
                     radius: 50
                 }).addTo(shelterCircles);
                 shelterCount++;
-                //inShelter=Date.now();
+                inShelter=Date.now();
             }
             //outShelter=Date.now();
 
