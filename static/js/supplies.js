@@ -189,15 +189,15 @@ function buildSupplyRows() {
             </div>
 
             <label class="s-label s-stock-label sp-only"
-                   for="stock-${item.key}">現在の在庫</label>
+                for="stock-${item.key}">現在の在庫</label>
             <div class="s-stock">
                 <input type="number"
-                       class="stock-input"
-                       id="stock-${item.key}"
-                       inputmode="numeric"
-                       min="0"
-                       step="1"
-                       aria-label="${item.label}の現在の在庫（${item.unit}）">
+                    class="stock-input"
+                    id="stock-${item.key}"
+                    inputmode="numeric"
+                    min="0"
+                    step="1"
+                    aria-label="${item.label}の現在の在庫（${item.unit}）">
                 <span class="s-unit">
                     <span class="pc-only">${item.unit}</span>
                     <span class="sp-only">
@@ -210,17 +210,17 @@ function buildSupplyRows() {
             <p class="s-perday pc-only">${item.perDay}${item.unit}</p>
 
             <label class="s-label s-target-label sp-only"
-                   for="target-${item.key}">目標日数</label>
+                for="target-${item.key}">目標日数</label>
             <div class="s-target">
                 <input type="number"
-                       class="target-input"
-                       id="target-${item.key}"
-                       inputmode="numeric"
-                       min="1"
-                       max="99"
-                       step="1"
-                       value="${targetDays[item.key]}"
-                       aria-label="${item.label}の必要日数">
+                    class="target-input"
+                    id="target-${item.key}"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                    step="1"
+                    value="${targetDays[item.key]}"
+                    aria-label="${item.label}の必要日数">
                 <span>日分</span>
             </div>
 

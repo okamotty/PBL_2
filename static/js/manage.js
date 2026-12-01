@@ -53,7 +53,7 @@ function displayShelters() {
         const address = String(shelter.address || '').toLowerCase();
 
         return name.includes(searchText) ||
-               address.includes(searchText);
+            address.includes(searchText);
     });
 
     filteredShelters.forEach(shelter => {
