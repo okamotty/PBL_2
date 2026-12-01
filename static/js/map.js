@@ -429,7 +429,7 @@ function addLocateControl() {
                 }).addTo(shelterCircles);
             }
 
-            const shelterCount=0;
+            /*const shelterCount=0;
             const inShelter=0;
             if(distance<=50){
                 shelterCount++;
@@ -443,7 +443,7 @@ function addLocateControl() {
             }
             else{
                 inShelter=0;
-            }
+            }*/
 
         });
 
