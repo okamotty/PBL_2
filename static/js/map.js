@@ -373,6 +373,162 @@ function addCrowdingLegend() {
     legend.addTo(map);
 }
 
+// ===================================
+// 指定避難所の登録・変更機能
+// ===================================
+
+// 避難所一覧を取得して選択欄に表示
+async function loadShelterOptions() {
+
+    const select = document.getElementById(
+        "designated-shelter-select"
+    );
+
+    try {
+        const response = await fetch("/api/shelter-options");
+
+        if (!response.ok) {
+            throw new Error("避難所一覧の取得に失敗しました");
+        }
+
+        const shelters = await response.json();
+
+        shelters.forEach(shelter => {
+
+            const option = document.createElement("option");
+
+            option.value = shelter.common_id;
+            option.textContent = shelter.shelter_name;
+
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error(error);
+        showDesignatedShelterMessage(
+            "避難所一覧を取得できませんでした。"
+        );
+    }
+}
+
+
+// 現在の指定避難所を取得
+async function loadDesignatedShelter() {
+
+    try {
+        const response = await fetch("/api/designated-shelter");
+
+        if (!response.ok) {
+            throw new Error("指定避難所の取得に失敗しました");
+        }
+
+        const data = await response.json();
+
+        const currentShelter = document.getElementById(
+            "current-shelter"
+        );
+
+        const select = document.getElementById(
+            "designated-shelter-select"
+        );
+
+        if (data.designated_shelter_id) {
+
+            currentShelter.textContent =
+                data.shelter_name || "避難所情報なし";
+
+            select.value = data.designated_shelter_id;
+
+        } else {
+
+            currentShelter.textContent = "未登録";
+        }
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById(
+            "current-shelter"
+        ).textContent = "取得できませんでした";
+    }
+}
+
+
+// メッセージ表示
+function showDesignatedShelterMessage(message) {
+
+    document.getElementById(
+        "designated-shelter-message"
+    ).textContent = message;
+}
+
+
+// 指定避難所を登録・変更
+async function saveDesignatedShelter() {
+
+    const select = document.getElementById(
+        "designated-shelter-select"
+    );
+
+    const shelterId = select.value;
+
+    if (!shelterId) {
+        showDesignatedShelterMessage(
+            "避難所を選択してください。"
+        );
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/designated-shelter", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                common_id: shelterId
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "登録に失敗しました。"
+            );
+        }
+
+        showDesignatedShelterMessage(data.message);
+
+        // 登録内容を再取得して表示を更新
+        await loadDesignatedShelter();
+
+    } catch (error) {
+        console.error(error);
+        showDesignatedShelterMessage(error.message);
+    }
+}
+
+
+// 画面読み込み時に実行
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const saveButton = document.getElementById(
+        "save-designated-shelter"
+    );
+
+    if (!saveButton) {
+        return;
+    }
+
+    await loadShelterOptions();
+    await loadDesignatedShelter();
+
+    saveButton.addEventListener(
+        "click",
+        saveDesignatedShelter
+    );
+});
 
 // ========================================
 // 初期処理

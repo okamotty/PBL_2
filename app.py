@@ -307,6 +307,146 @@ def get_status():
 
     return jsonify(status_map)
 
+# 避難所一覧を取得するAPI
+@app.route('/api/shelter-options', methods=['GET'])
+@login_required
+def get_shelter_options():
+
+    all_shelters = []
+    batch_size = 500
+    start = 0
+
+    try:
+        while True:
+            response = (
+                supabase.table('shelters')
+                .select('common_id, shelter_name, address')
+                .range(start, start + batch_size - 1)
+                .execute()
+            )
+
+            all_shelters.extend(response.data)
+
+            if len(response.data) < batch_size:
+                break
+
+            start += batch_size
+
+        return jsonify(all_shelters)
+
+    except Exception as error:
+        print("避難所一覧取得エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "避難所一覧を取得できませんでした。"
+        }), 500
+
+# 避難者のマイ指定避難所を取得するAPI
+@app.route('/api/designated-shelter', methods=['GET'])
+@login_required
+def get_designated_shelter():
+
+    if g.current_user["role"] != "evacuee":
+        return jsonify({
+            "success": False,
+            "message": "避難者のみ利用できます。"
+        }), 403
+
+    try:
+        response = (
+            supabase.table('user_profiles')
+            .select('designated_shelter_id')
+            .eq('user_id', g.current_user["user_id"])
+            .single()
+            .execute()
+        )
+
+        shelter_id = response.data["designated_shelter_id"]
+
+        shelter_name = None
+
+        if shelter_id:
+            shelter_response = (
+                supabase.table('shelters')
+                .select('shelter_name')
+                .eq('common_id', shelter_id)
+                .limit(1)
+                .execute()
+            )
+
+            if shelter_response.data:
+                shelter_name = shelter_response.data[0]["shelter_name"]
+
+        return jsonify({
+            "designated_shelter_id": shelter_id,
+            "shelter_name": shelter_name
+        })
+
+    except Exception as error:
+        print("指定避難所取得エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "指定避難所を取得できませんでした。"
+        }), 500
+
+# 避難者のマイ指定避難所を更新するAPI
+@app.route('/api/designated-shelter', methods=['POST'])
+@login_required
+def update_designated_shelter():
+
+    if g.current_user["role"] != "evacuee":
+        return jsonify({
+            "success": False,
+            "message": "避難者のみ利用できます。"
+        }), 403
+
+    try:
+        data = request.get_json(silent=True) or {}
+        shelter_id = data.get("common_id")
+
+        if not shelter_id:
+            return jsonify({
+                "success": False,
+                "message": "避難所を選択してください。"
+            }), 400
+
+        # 選択された避難所が存在するか確認
+        shelter_response = (
+            supabase.table('shelters')
+            .select('common_id')
+            .eq('common_id', shelter_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not shelter_response.data:
+            return jsonify({
+                "success": False,
+                "message": "指定された避難所が存在しません。"
+            }), 404
+
+        # 指定避難所を保存
+        supabase.table('user_profiles').update({
+            "designated_shelter_id": shelter_id
+        }).eq(
+            "user_id", g.current_user["user_id"]
+        ).execute()
+
+        return jsonify({
+            "success": True,
+            "message": "指定避難所を登録しました。"
+        })
+
+    except Exception as error:
+        print("指定避難所登録エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "指定避難所の登録に失敗しました。"
+        }), 500
+
 # 避難所の人数や物資を更新するAPI
 @app.route('/api/status/update', methods=['POST'])
 @admin_required

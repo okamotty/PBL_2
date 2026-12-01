@@ -35,15 +35,42 @@
     <header class="header">
         <div>
             <h1>避難所ステータスマップ</h1>
-            <p>避難所の場所や避難状況を確認できます。</p>
         </div>
 
         <a href="/manage" class="manage-link">
             避難所管理
         </a>
+
+        <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
     </header>
 
     <main>
+        <!-- 指定避難所の設定 -->
+        <section class="designated-shelter-section">
+
+            <h2>指定避難所の設定</h2>
+
+            <p>
+                現在の指定避難所：
+                <span id="current-shelter">読み込み中...</span>
+            </p>
+
+            <label for="designated-shelter-select">
+                指定避難所を選択
+            </label>
+
+            <select id="designated-shelter-select">
+                <option value="">避難所を選択してください</option>
+            </select>
+
+            <button id="save-designated-shelter">
+                登録・変更
+            </button>
+
+            <p id="designated-shelter-message"></p>
+
+        </section>
+
         <!-- 地図 -->
         <div id="map"></div>
 

@@ -8,22 +8,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+        href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/theme.css') }}">
+        href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/manage.css') }}">
+        href="{{ url_for('static', filename='css/manage.css') }}">
 </head>
 <body>
 
     <header class="header">
         <div>
             <h1>避難所管理画面</h1>
-            <p>避難人数・物資の状況を確認、更新できます。</p>
         </div>
 
         <a href="/" class="map-link">地図画面へ戻る</a>
+
+        <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
     </header>
 
     <main class="container">
@@ -89,9 +90,9 @@
     <div id="people-modal" class="people-modal hidden">
 
         <div class="people-dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="people-title">
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="people-title">
 
             <div class="people-header">
                 <button type="button"
@@ -148,11 +149,11 @@
                         <button type="button" class="step-button" data-step="-1">−1</button>
 
                         <input type="number"
-                               id="people-input"
-                               class="people-input"
-                               inputmode="numeric"
-                               min="0"
-                               step="1">
+                            id="people-input"
+                            class="people-input"
+                            inputmode="numeric"
+                            min="0"
+                            step="1">
 
                         <button type="button" class="step-button" data-step="1">+1</button>
                         <button type="button" class="step-button" data-step="10">+10</button>
@@ -176,10 +177,10 @@
                 </label>
                 <div class="people-field">
                     <input type="number"
-                           id="people-capacity-input"
-                           inputmode="numeric"
-                           min="0"
-                           step="1">
+                        id="people-capacity-input"
+                        inputmode="numeric"
+                        min="0"
+                        step="1">
                     <span>人</span>
                 </div>
 

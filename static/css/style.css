@@ -19,9 +19,19 @@ body {
     font-size: 22px;
 }
 
-.header p {
-    margin: 5px 0 0;
-    font-size: 12px;
+.logout-button {
+    display: inline-block;
+    padding: 8px 18px;
+    background-color: #e74c3c;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.logout-button:hover {
+    background-color: #c0392b;
 }
 
 /* 地図 */
@@ -176,4 +186,48 @@ body {
 
 .manage-link:hover {
     background-color: #e8f1f5;
+}
+
+/* 指定避難所の設定 */
+.designated-shelter-section {
+    background-color: white;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.designated-shelter-section h2 {
+    margin-top: 0;
+    color: #2c6f8e;
+}
+
+.designated-shelter-section select {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.designated-shelter-section button {
+    padding: 10px 20px;
+    background-color: #2c7597;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.designated-shelter-section button:hover {
+    background-color: #205b77;
+}
+
+#designated-shelter-message {
+    margin-bottom: 0;
+    color: #28769a;
 }

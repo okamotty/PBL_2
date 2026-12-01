@@ -20,9 +20,20 @@ body {
     font-size: 22px;
 }
 
-.header p {
-    margin: 5px 0 0;
-    font-size: 13px;
+/* ログアウトボタン */
+.logout-button {
+    display: inline-block;
+    padding: 8px 18px;
+    background-color: #e74c3c;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.logout-button:hover {
+    background-color: #c0392b;
 }
 
 .map-link {
