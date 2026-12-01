@@ -47,6 +47,9 @@ function escapeHTML(value) {
 // 避難所データの取得
 // ========================================
 
+let shelterGeoJSON=null;
+const shelterCircles=L.layerGroup().addTo(map);
+
 async function loadShelters() {
     const loading = document.getElementById('loading');
 
@@ -62,10 +65,12 @@ async function loadShelters() {
         }
 
         const shelters = await sheltersResponse.json();
+        console.log('APIから取得した避難所データ:', shelters);
+        console.log('最初の避難所:', shelters[0]);
         const statusData = await statusResponse.json();
 
         // Leafletで利用できるGeoJSON形式に変換
-        const geojson = {
+        shelterGeoJSON = {
             type: 'FeatureCollection',
 
             features: shelters
@@ -92,8 +97,14 @@ async function loadShelters() {
                 }))
         };
 
+        // GeoJSONの変換結果を確認
+        console.log('GeoJSON全体:', shelterGeoJSON);
+        console.log('最初のFeature:', shelterGeoJSON.features[0]);
+        console.log('最初の避難所のcoordinates:',shelterGeoJSON.features[0]?.geometry?.coordinates);
+
         // 地図上に避難所を表示
-        displayShelters(geojson, statusData);
+        //displayShelters(geojson, statusData);
+        displayShelters(shelterGeoJSON, statusData);
 
         loading.classList.add('hidden');
 
@@ -294,9 +305,17 @@ function addLocateControl() {
 
     map.addControl(new LocateControl());
 
+    const shelterLatlng=[];
 
     // 現在地の取得に成功した場合
     map.on('locationfound', function (event) {
+
+        if(shelterGeoJSON===null){
+            console.log('避難所データがまだ読み込まれていません。');
+            return;
+        }
+
+        shelterCircles.clearLayers();
 
         const radius = event.accuracy / 2;
 
@@ -308,6 +327,103 @@ function addLocateControl() {
             .openPopup();
 
         L.circle(event.latlng, radius).addTo(map);
+
+            //追加実験用
+        const testCurrent = L.latLng(
+            event.latlng.lat,
+            event.latlng.lng
+        );
+        const testShelter = L.latLng(
+            35.111092,
+            136.792548
+        );
+        console.log(
+            'テスト距離:',
+            testCurrent.distanceTo(testShelter)
+        );
+
+
+        let shelterCount=0;
+        let inTime=0;
+        let outTime=0;
+
+        shelterGeoJSON.features.forEach(function (feature, index) {
+
+            console.log('処理中の避難所番号:', index);
+
+            // geometryが存在するか確認
+            if (!feature || !feature.geometry) {
+                console.warn('geometryが存在しません:', feature);
+                return;
+            }
+
+            const coordinates = feature.geometry.coordinates;
+
+            // coordinatesが正しいか確認
+            if (
+                !Array.isArray(coordinates) ||
+                coordinates.length < 2 ||
+                coordinates[0] == null ||
+                coordinates[1] == null
+            ) {
+                console.warn('座標が不正です:', feature);
+            return;
+            }
+
+            // 避難所の座標を生成
+            const shelterLatlng = L.latLng(
+                Number(coordinates[1]),
+                Number(coordinates[0])
+            );
+
+            // 座標が正常か確認
+            if (
+                !Number.isFinite(shelterLatlng.lat) ||
+                !Number.isFinite(shelterLatlng.lng)
+            ) {
+                console.warn('Leaflet座標が不正です:', feature);
+                return;
+            }
+
+            console.log('避難所:', feature.properties.name);
+            console.log('避難所の座標:', shelterLatlng);
+
+            // 距離計算
+            const distance = event.latlng.distanceTo(shelterLatlng);
+
+            console.log('距離:', distance, 'm');
+
+            // 1000m以内なら円を表示
+            if (distance <= 1000) {
+                L.circle(shelterLatlng, {
+                    color: 'red',
+                    fillColor: '#f00',
+                    fillOpacity: 0.2,
+                    radius: 50
+                }).addTo(shelterCircles);
+            }
+
+            if(distance<=50){
+                shelterCount++;
+                inTime=Date.now();
+                L.circle(shelterLatlng, {
+                    color: 'green',
+                    fillColor: '#0f0',
+                    fillOpacity: 0.2,
+                    radius: 50
+                }).addTo(shelterCircles);
+            }
+
+        });
+
+        outTime=Date.now();
+        console.log('回数：', shelterCount);
+        console.log('入所時間：',inTime);
+        console.log('退所時間：',outTime);
+        let diffTime=outTime-inTime;
+        let stayTime=diffTime/1000;
+        console.log('滞在時間(s)：',stayTime);
+
     });
 
 
