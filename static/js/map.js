@@ -418,6 +418,7 @@ function addLocateControl() {
                         document.getElementById('people-input').value
                     );
 
+                    people++;
 
                 try {
                     await updateShelterStatus(commonId, {
