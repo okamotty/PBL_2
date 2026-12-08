@@ -1,0 +1,72 @@
+/* ===== 避難者画面：地図 / リスト の切り替えスライドボタン ===== */
+/* 地図画面（index.html）と避難所リスト画面（shelter_list.html）で共通 */
+
+.view-switch-bar {
+    display: flex;
+    justify-content: center;
+    padding: 8px 16px;
+    background-color: white;
+    border-bottom: 1px solid #e5eaf4;
+}
+
+.view-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 320px;
+    height: 40px;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: 20px;
+    background-color: #e5eaf4;
+    font-family: "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+/* 選択中の側に動く丸いつまみ */
+.view-switch-thumb {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    height: 32px;
+    border-radius: 16px;
+    background-color: #2c6e91; /* 地図画面のヘッダーと同じ紺 */
+    box-shadow: 0 2px 6px rgba(44, 110, 145, 0.35);
+    transition: transform 0.2s ease;
+}
+
+.view-switch[data-active="list"] .view-switch-thumb {
+    transform: translateX(100%);
+}
+
+.view-switch-option {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 16px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.view-switch-option.is-active {
+    color: white;
+}
+
+.view-switch-option:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-switch-thumb,
+    .view-switch-option {
+        transition: none;
+    }
+}

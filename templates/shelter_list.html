@@ -1,0 +1,89 @@
+{% extends "mobile_base.html" %}
+
+{% block title %}避難所リスト{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/shelter_list.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/view_switch.css') }}">
+{% endblock %}
+
+{% block body_class %}list-page{% endblock %}
+
+{% block header %}
+    <!-- 地図画面（index.html）と同じヘッダー：左にタイトル、右にログアウト -->
+    <header class="list-header">
+        <div>
+            <h1 class="list-header-title">避難所リスト</h1>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="list-logout">ログアウト</a>
+    </header>
+
+    <!-- 地図 / リスト の切り替え -->
+    <nav class="view-switch-bar" aria-label="表示の切り替え">
+        <div class="view-switch" data-active="list">
+            <span class="view-switch-thumb" aria-hidden="true"></span>
+            <a href="{{ url_for('index') }}"
+               class="view-switch-option"
+               data-view="map">🗺 地図</a>
+            <a href="{{ url_for('shelter_list') }}"
+               class="view-switch-option is-active"
+               data-view="list" aria-current="page">☰ リスト</a>
+        </div>
+    </nav>
+
+    <!-- 指定避難所 -->
+    <section class="list-designated" aria-label="指定避難所">
+        <span class="list-designated-icon" aria-hidden="true">🏠</span>
+        <div class="list-designated-text">
+            <p class="list-designated-label">指定避難所</p>
+            <p class="list-designated-name" id="designated-name">読み込み中...</p>
+        </div>
+        <p class="list-designated-status hidden" id="designated-status"></p>
+        <p class="list-designated-distance hidden" id="designated-distance"></p>
+    </section>
+
+    <!-- 絞り込み・並び順 -->
+    <div class="list-chips" role="group" aria-label="表示の切り替え">
+        <button type="button" class="list-chip active" data-mode="all" aria-pressed="true">全て</button>
+        <button type="button" class="list-chip" data-mode="available" aria-pressed="false">空きあり</button>
+        <button type="button" class="list-chip" data-mode="near" aria-pressed="false">近い順</button>
+        <button type="button" class="list-chip" data-mode="recommend" aria-pressed="false">おすすめ</button>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <!-- 検索 -->
+    <div class="list-search" role="search">
+        <span class="list-search-icon" aria-hidden="true">🔍</span>
+        <input type="search"
+               id="list-search"
+               placeholder="避難所名・住所で検索"
+               aria-label="避難所名・住所で検索"
+               enterkeyhint="search"
+               autocomplete="off">
+        <button type="button"
+                class="list-search-clear hidden"
+                id="list-search-clear"
+                aria-label="検索をクリア">✕</button>
+    </div>
+
+    <h2 class="list-title" id="list-title">おすすめ避難所</h2>
+    <p class="list-subtitle" id="list-subtitle">現在地を取得しています...</p>
+
+    <p class="list-message" id="list-message">避難所情報を読み込んでいます...</p>
+
+    <ul class="list-cards" id="list-cards"></ul>
+
+    <p class="list-more hidden" id="list-more"></p>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const MAP_URL = {{ url_for('index') | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/shelter_list.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/view_switch.js') }}"></script>
+{% endblock %}

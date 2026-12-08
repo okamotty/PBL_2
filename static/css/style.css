@@ -7,8 +7,12 @@ body {
 
 /* ヘッダー */
 .header {
-    height: 70px;
-    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 60px;
+    padding: 0 16px 0 20px;
     background-color: #2c6e91;
     color: white;
     box-sizing: border-box;
@@ -37,7 +41,7 @@ body {
 /* 地図 */
 #map {
     width: 100%;
-    height: calc(100vh - 70px);
+    height: calc(100vh - 60px);
 }
 
 /* 読み込み中の表示 */

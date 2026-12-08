@@ -256,6 +256,22 @@ def register_shelter():
     return render_template("register_shelter.html")
 
 
+# 避難者：避難所リスト画面
+@app.route("/shelters")
+@login_required
+def shelter_list():
+
+    # 管理者は管理画面の一覧を使う
+    if g.current_user["role"] != "evacuee":
+        return redirect(url_for("manage"))
+
+    # 指定避難所が未登録なら、先に登録画面へ
+    if not g.current_user.get("designated_shelter_id"):
+        return redirect(url_for("register_shelter"))
+
+    return render_template("shelter_list.html")
+
+
 @app.route("/logout")
 def logout():
     session.clear()
