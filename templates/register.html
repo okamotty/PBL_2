@@ -1,39 +1,77 @@
+{% extends "mobile_base.html" %}
 
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新規登録 | 避難所ステータスサービス</title>
-</head>
-<body>
-    <h1>避難所ステータスサービス</h1>
-    <h2>新規登録</h2>
+{% block title %}アカウント登録{% endblock %}
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+{% block header %}
+    <header class="m-header">
+        <a href="{{ url_for('welcome') }}" class="m-back" aria-label="立場の選択へ戻る">←</a>
+        <p class="m-header-title">アカウント登録</p>
+    </header>
+{% endblock %}
 
-    <form method="POST">
-        <div>
-            <label>メールアドレス</label>
-            <input type="email" name="email" required>
+{% block content %}
+    <h1 class="m-title register-title">避難者登録</h1>
+    <p class="m-lead register-lead">個人情報は必要最低限のみ収集します</p>
+
+    <form method="POST" id="register-form" novalidate>
+        <div class="m-card register-card">
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <p class="m-flash" role="alert">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <p id="form-error" class="m-flash hidden" role="alert"></p>
+
+            <div class="m-field">
+                <label class="m-label" for="nickname">
+                    ニックネーム（任意）
+                    <span class="m-optional">任意</span>
+                </label>
+                <input type="text" id="nickname" name="nickname" class="m-input"
+                       maxlength="30" autocomplete="nickname"
+                       placeholder="例：田中太郎"
+                       value="{{ form.get('nickname', '') }}">
+            </div>
+
+            <div class="m-field">
+                <label class="m-label" for="email">メールアドレス</label>
+                <input type="email" id="email" name="email" class="m-input"
+                       required autocomplete="email"
+                       placeholder="example@email.com"
+                       value="{{ form.get('email', '') }}">
+            </div>
+
+            <div class="m-field">
+                <label class="m-label" for="password">パスワード（6文字以上）</label>
+                <input type="password" id="password" name="password" class="m-input"
+                       required minlength="6" autocomplete="new-password">
+            </div>
+
+            <div class="m-field">
+                <label class="m-label" for="password-confirm">パスワード（確認）</label>
+                <input type="password" id="password-confirm" name="password_confirm"
+                       class="m-input" required minlength="6"
+                       autocomplete="new-password">
+            </div>
+
+            <label class="m-check">
+                <input type="checkbox" name="agree" id="agree" required
+                       {% if form.get('agree') == 'on' %}checked{% endif %}>
+                利用規約およびプライバシーポリシーに同意する
+            </label>
         </div>
 
-        <div>
-            <label>パスワード（6文字以上）</label>
-            <input type="password" name="password"
-                minlength="6" required>
-        </div>
-
-        <button type="submit">アカウントを作成</button>
+        <button type="submit" class="m-button register-submit">登録して次へ進む →</button>
     </form>
 
-    <p>
-        すでにアカウントを持っている方は
-        <a href="{{ url_for('login') }}">ログイン</a>
+    <p class="register-login">
+        すでにアカウントをお持ちの方は
+        <a href="{{ url_for('login') }}" class="m-link">ログイン</a>
     </p>
-</body>
-</html>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

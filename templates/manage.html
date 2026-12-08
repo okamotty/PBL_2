@@ -14,10 +14,12 @@
         href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet"
         href="{{ url_for('static', filename='css/manage.css') }}">
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin_sp.css') }}">
 </head>
 <body>
 
-    <header class="header">
+    <header class="header pc-only">
         <div>
             <h1>避難所管理画面</h1>
         </div>
@@ -27,7 +29,7 @@
         <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
     </header>
 
-    <main class="container">
+    <main class="container pc-only">
 
         <div class="summary">
             <div class="summary-card">
@@ -85,6 +87,77 @@
         </section>
 
     </main>
+
+    <!-- ===== スマホ：避難所一覧（3a） ===== -->
+    <header class="sp-header sp-only">
+        <h1 class="sp-header-title">管理画面</h1>
+        <a href="{{ url_for('logout') }}" class="sp-logout">ログアウト</a>
+    </header>
+
+    <main class="sp-list sp-only">
+
+        <!-- 集計 -->
+        <div class="sp-stats" aria-label="集計">
+            <div class="sp-stat">
+                <strong id="sp-count-all">—</strong>
+                <span>管理中</span>
+            </div>
+            <div class="sp-stat">
+                <strong id="sp-count-attention">—</strong>
+                <span>⚠ 要対応</span>
+            </div>
+            <div class="sp-stat">
+                <strong id="sp-count-normal">—</strong>
+                <span>✓ 正常</span>
+            </div>
+        </div>
+
+        <p class="sp-updated" id="sp-updated">読み込み中...</p>
+
+        <div class="sp-body">
+            <div class="sp-search">
+                <span class="sp-search-icon" aria-hidden="true">🔍</span>
+                <input type="search"
+                       id="sp-search"
+                       placeholder="避難所名で検索..."
+                       aria-label="避難所名・住所で検索">
+            </div>
+
+            <div class="sp-filters" role="group" aria-label="絞り込み">
+                <button type="button" class="sp-filter active" data-filter="all" aria-pressed="true">全て</button>
+                <button type="button" class="sp-filter" data-filter="near-full" aria-pressed="false">満員に近い</button>
+                <button type="button" class="sp-filter" data-filter="shortage" aria-pressed="false">物資不足</button>
+                <button type="button" class="sp-filter" data-filter="spare" aria-pressed="false">空きあり</button>
+            </div>
+
+            <div class="sp-sort-row">
+                <span class="sp-sort-label">並び順：</span>
+                <div class="sp-sorts" role="group" aria-label="並び順">
+                    <button type="button" class="sp-sort active" data-sort="people" aria-pressed="true">避難者数</button>
+                    <button type="button" class="sp-sort" data-sort="supplies" aria-pressed="false">物資状況</button>
+                    <button type="button" class="sp-sort" data-sort="crowding" aria-pressed="false">混雑度</button>
+                </div>
+                <span class="sp-result-count" id="sp-result-count"></span>
+            </div>
+
+            <p class="sp-message" id="sp-message">避難所情報を読み込んでいます...</p>
+
+            <ul class="sp-cards" id="sp-cards"></ul>
+
+            <p class="sp-more hidden" id="sp-more"></p>
+        </div>
+    </main>
+
+    <nav class="sp-tabbar sp-only" aria-label="画面切り替え">
+        <a href="{{ url_for('manage_map') }}" class="sp-tab">
+            <span class="sp-tab-icon" aria-hidden="true">🗺</span>
+            <span class="sp-tab-label">地図</span>
+        </a>
+        <a href="{{ url_for('manage') }}" class="sp-tab active" aria-current="page">
+            <span class="sp-tab-icon" aria-hidden="true">☰</span>
+            <span class="sp-tab-label">一覧</span>
+        </a>
+    </nav>
 
     <!-- 人数変更画面（PCはダイアログ、スマホは全画面） -->
     <div id="people-modal" class="people-modal hidden">

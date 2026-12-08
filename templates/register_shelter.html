@@ -1,0 +1,64 @@
+{% extends "mobile_base.html" %}
+
+{% block title %}指定避難所の登録{% endblock %}
+
+{% block header %}
+    <header class="m-header">
+        <p class="m-header-title">避難所ステータスシステム</p>
+    </header>
+    <div class="m-progress" aria-hidden="true"></div>
+{% endblock %}
+
+{% block content %}
+    <div class="shelter-hero" aria-hidden="true">
+        <img class="hero-outer" src="{{ url_for('static', filename='img/shelter-hero-outer.svg') }}"
+             width="100" height="100" alt="">
+        <img class="hero-middle" src="{{ url_for('static', filename='img/shelter-hero-middle.svg') }}"
+             width="44" height="44" alt="">
+        <img class="hero-inner" src="{{ url_for('static', filename='img/shelter-hero-inner.svg') }}"
+             width="18" height="18" alt="">
+    </div>
+
+    <h1 class="m-title shelter-title">指定避難所を登録する</h1>
+    <p class="m-lead shelter-lead">
+        お住まいの地域で指定されている避難所を<br>
+        登録すると、まずそこへ優先的に案内します。<br>
+        満員の場合は近くの空いている避難所を提案します。
+    </p>
+
+    <section class="m-card shelter-card" aria-labelledby="shelter-card-title">
+        <h2 class="shelter-card-head" id="shelter-card-title">
+            指定避難所
+            <span class="m-required">必須</span>
+        </h2>
+
+        <div class="shelter-search">
+            <img src="{{ url_for('static', filename='img/icon-search.svg') }}"
+                 width="16" height="16" alt="">
+            <input type="search" id="shelter-search" class="m-input"
+                   placeholder="避難所名で検索…"
+                   aria-label="避難所名・住所で検索"
+                   autocomplete="off">
+        </div>
+
+        <ul class="shelter-options" id="shelter-options"
+            role="radiogroup" aria-labelledby="shelter-card-title"></ul>
+
+        <p class="shelter-note" id="shelter-note">避難所を読み込んでいます...</p>
+    </section>
+
+    <p class="shelter-message" id="shelter-message" role="status"></p>
+
+    <button type="button" class="m-button shelter-submit" id="shelter-submit" disabled>
+        登録して地図を見る →
+    </button>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        const CHECK_ICON_URL =
+            {{ url_for('static', filename='img/icon-check.svg') | tojson }};
+        const MAP_URL = {{ url_for('index') | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/register_shelter.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "mobile_base.html" %}
+
+{% block title %}ようこそ{% endblock %}
+{% block body_class %}welcome-page{% endblock %}
+
+{% block header %}
+    <header class="m-header">
+        <p class="m-header-title">避難所ステータスシステム</p>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <div class="m-logo" aria-hidden="true">避</div>
+
+    <h1 class="m-title welcome-title">ようこそ</h1>
+    <p class="m-lead welcome-lead">利用する立場を選んでください</p>
+
+    <hr class="welcome-rule">
+
+    <!-- 避難者 -->
+    <section class="m-card role-card evacuee" aria-labelledby="role-evacuee">
+        <div class="role-top">
+            <div class="role-icon">
+                <img src="{{ url_for('static', filename='img/role-evacuee.svg') }}"
+                     width="30" height="30" alt="">
+            </div>
+            <div>
+                <h2 class="role-name" id="role-evacuee">避難者として利用する</h2>
+                <p class="role-desc">
+                    近くの避難所・混雑状況を確認できます<br>
+                    登録・未登録の方はこちらから
+                </p>
+            </div>
+        </div>
+
+        <a href="{{ url_for('register') }}" class="role-button">避難所を探す　→</a>
+
+        <ul class="role-tags">
+            <li>誰でも利用可</li>
+            <li>位置情報を使用</li>
+            <li>混雑度を色表示</li>
+        </ul>
+    </section>
+
+    <!-- 行政・スタッフ -->
+    <section class="m-card role-card staff" aria-labelledby="role-staff">
+        <div class="role-top">
+            <div class="role-icon">
+                <img src="{{ url_for('static', filename='img/role-staff.svg') }}"
+                     width="30" height="30" alt="">
+            </div>
+            <div>
+                <h2 class="role-name" id="role-staff">行政・スタッフとして利用</h2>
+                <p class="role-desc">
+                    各避難所の人数・物資を管理できます<br>
+                    行政・スタッフ専用のIDが必要です
+                </p>
+            </div>
+        </div>
+
+        <a href="{{ url_for('login', for='staff') }}" class="role-button">ログインして管理する　→</a>
+
+        <ul class="role-tags">
+            <li>要ログイン</li>
+            <li>人数・物資の更新</li>
+            <li>全データ閲覧</li>
+        </ul>
+    </section>
+{% endblock %}
