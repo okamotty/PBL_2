@@ -931,34 +931,34 @@ async function User() {
         console.log("データを更新しました");
     }
 
-    async function checkUser() {
+}
+async function checkUser() {
 
-        console.log("ユーザー情報の確認を開始します");
+    console.log("ユーザー情報の確認を開始します");
 
-        // セッションを確認
-        const { data: sessionData, error: sessionError } =
-            await supabase.auth.getSession();
+    // セッションを確認
+    const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
 
-        console.log("セッション:", sessionData.session);
-        console.log("セッション取得エラー:", sessionError);
+    console.log("セッション:", sessionData.session);
+    console.log("セッション取得エラー:", sessionError);
 
-        // ユーザー情報を取得
-        const { data: userData, error: userError } =
-            await supabase.auth.getUser();
+    // ユーザー情報を取得
+    const { data: userData, error: userError } =
+        await supabase.auth.getUser();
 
-        console.log("ユーザー:", userData.user);
-        console.log("ユーザー取得エラー:", userError);
+    console.log("ユーザー:", userData.user);
+    console.log("ユーザー取得エラー:", userError);
 
-        if (userError) {
-            console.error("ユーザー取得に失敗:", userError.message);
-            return;
-        }
-
-        if (!userData.user) {
-            console.log("ログインしていません");
-            return;
-        }
-
-        console.log("ユーザーID:", userData.user.id);
+    if (userError) {
+        console.error("ユーザー取得に失敗:", userError.message);
+        return;
     }
+
+    if (!userData.user) {
+        console.log("ログインしていません");
+        return;
+    }
+
+    console.log("ユーザーID:", userData.user.id);
 }
