@@ -28,6 +28,12 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
     >
+
+    <!-- 地図 / リスト の切り替えボタン -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/view_switch.css') }}"
+    >
 </head>
 
 <body>
@@ -37,12 +43,21 @@
             <h1>避難所ステータスマップ</h1>
         </div>
 
-        <a href="/manage" class="manage-link">
-            避難所管理
-        </a>
-
         <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
     </header>
+
+    <!-- 地図 / リスト の切り替え -->
+    <nav class="view-switch-bar" aria-label="表示の切り替え">
+        <div class="view-switch" data-active="map">
+            <span class="view-switch-thumb" aria-hidden="true"></span>
+            <a href="{{ url_for('index') }}"
+               class="view-switch-option is-active"
+               data-view="map" aria-current="page">🗺 地図</a>
+            <a href="{{ url_for('shelter_list') }}"
+               class="view-switch-option"
+               data-view="list">☰ リスト</a>
+        </div>
+    </nav>
 
     <main>
         <!-- 指定避難所の設定 -->
@@ -105,6 +120,7 @@
 
     <!-- 自分で作成したJavaScript -->
     <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/view_switch.js') }}"></script>
 
 </body>
 </html>

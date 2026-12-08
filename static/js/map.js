@@ -106,6 +106,9 @@ async function loadShelters() {
         //displayShelters(geojson, statusData);
         displayShelters(shelterGeoJSON, statusData);
 
+        // 避難所リストから来た場合（?id=）は、その避難所を中心に表示
+        focusRequestedShelter(shelters);
+
         loading.classList.add('hidden');
 
         console.log('避難所データの読み込みが完了しました。');
@@ -116,6 +119,30 @@ async function loadShelters() {
         loading.textContent =
             'データの読み込みに失敗しました。サーバーを確認してください。';
     }
+}
+
+// URLの ?id= で指定された避難所を地図の中心にして、名前を表示する
+function focusRequestedShelter(shelters) {
+    const requestedId = new URLSearchParams(location.search).get('id');
+
+    if (!requestedId) return;
+
+    const shelter = shelters.find(
+        item => String(item.common_id) === String(requestedId)
+    );
+
+    if (!shelter || shelter.latitude == null || shelter.longitude == null) {
+        return;
+    }
+
+    const latlng = [shelter.latitude, shelter.longitude];
+
+    map.setView(latlng, 16);
+
+    L.popup({ closeButton: true, offset: [0, -8] })
+        .setLatLng(latlng)
+        .setContent(escapeHTML(shelter.shelter_name || '名称不明'))
+        .openOn(map);
 }
 
 // 混雑状況を判定する
