@@ -133,8 +133,36 @@ button {
     color: white;
 }
 
+/* 避難所一覧の横幅調整 */
 .table-wrapper {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: visible;
+}
+
+/* テーブルの横幅 */
+.table-wrapper table {
+    width: 100%;
+    min-width: 1400px;
+    border-collapse: collapse;
+}
+
+/* 操作列の幅を確保 */
+.table-wrapper th:last-child,
+.table-wrapper td:last-child {
+    min-width: 150px;
+}
+
+/* 操作列のボタンとリンク */
+.action-cell {
+    min-width: 150px;
+    white-space: nowrap;
+}
+
+.action-cell button,
+.action-cell a {
+    white-space: nowrap;
 }
 
 table {
@@ -751,6 +779,109 @@ body.modal-open {
     }
 }
 
+<<<<<<< HEAD
+/* =====================================
+    避難所管理画面：テーブル幅の調整
+===================================== */
+
+/* テーブル全体を画面幅に収める */
+.table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* テーブルの幅を固定 */
+.table-wrapper table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* 各列の幅を指定（合計100%） */
+.table-wrapper th:nth-child(1),
+.table-wrapper td:nth-child(1) {
+    width: 19%;
+}
+
+.table-wrapper th:nth-child(2),
+.table-wrapper td:nth-child(2) {
+    width: 9%;
+}
+
+.table-wrapper th:nth-child(3),
+.table-wrapper td:nth-child(3) {
+    width: 9%;
+}
+
+.table-wrapper th:nth-child(4),
+.table-wrapper td:nth-child(4) {
+    width: 9%;
+}
+
+.table-wrapper th:nth-child(5),
+.table-wrapper td:nth-child(5) {
+    width: 8%;
+}
+
+.table-wrapper th:nth-child(6),
+.table-wrapper td:nth-child(6) {
+    width: 8%;
+}
+
+.table-wrapper th:nth-child(7),
+.table-wrapper td:nth-child(7) {
+    width: 7%;
+}
+
+.table-wrapper th:nth-child(8),
+.table-wrapper td:nth-child(8) {
+    width: 8%;
+}
+
+.table-wrapper th:nth-child(9),
+.table-wrapper td:nth-child(9) {
+    width: 8%;
+}
+
+.table-wrapper th:nth-child(10),
+.table-wrapper td:nth-child(10) {
+    width: 15%;
+}
+
+/* 見出しとセルの余白・文字サイズ */
+.table-wrapper th,
+.table-wrapper td {
+    padding: 8px 4px;
+    font-size: 12px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+/* 人数・物資数は途中で改行しない */
+.table-wrapper td:nth-child(n+5):nth-child(-n+9) {
+    white-space: nowrap;
+}
+
+/* 操作ボタンを小さくして収める */
+.table-wrapper .action-cell {
+    white-space: normal;
+    text-align: center;
+}
+
+.table-wrapper .action-cell button,
+.table-wrapper .action-cell a {
+    display: inline-block;
+    margin: 2px;
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+=======
 /* ===== スマホ：避難所一覧（3a） ===== */
 @media screen and (max-width: 700px) {
     body {
@@ -1133,3 +1264,4 @@ body.modal-open {
 .sp-card-meter    { grid-row: 3; }
 .sp-card-supplies { grid-row: 4; }
 .sp-card-note     { grid-row: 5; }
+>>>>>>> main
