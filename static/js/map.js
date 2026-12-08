@@ -430,6 +430,7 @@ function addLocateControl() {
         }
         console.log('滞在時間(s)：',stayTime);
 
+        checkUser();
         User();        
 
     });
@@ -960,6 +961,4 @@ async function User() {
 
         console.log("ユーザーID:", userData.user.id);
     }
-
-    checkUser();
 }
