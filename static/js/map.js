@@ -412,6 +412,25 @@ function addLocateControl() {
                     fillOpacity: 0.2,
                     radius: 50
                 }).addTo(shelterCircles);
+
+                async function savePeople() {
+                    const people = parseNonNegativeInt(
+                        document.getElementById('people-input').value
+                    );
+
+
+                try {
+                    await updateShelterStatus(commonId, {
+                        current_people: people,
+                    });
+
+                } catch (error) {
+                    console.error('更新エラー:', error);
+                    alert('更新できませんでした。サーバーを確認してください。');
+
+                } finally {
+                   }
+                }
             }
 
         });
@@ -426,6 +445,7 @@ function addLocateControl() {
             stayTime=0;
         }
         console.log('滞在時間(s)：',stayTime);
+
 
     });
 
