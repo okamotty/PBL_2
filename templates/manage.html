@@ -19,14 +19,19 @@
 </head>
 <body>
 
-    <header class="header pc-only">
-        <div>
-            <h1>避難所管理画面</h1>
-        </div>
+    <!-- 地図画面・物資管理画面と同じ切り替えタブ -->
+    <header class="mg-header pc-only">
+        <p class="mg-title">避難所ステータスシステム</p>
 
-        <a href="{{ url_for('manage_map') }}" class="map-link">地図画面</a>
+        <nav class="mg-nav" aria-label="管理メニュー">
+            <a href="{{ url_for('manage_map') }}">地図</a>
+            <a href="{{ url_for('manage') }}"
+               class="active"
+               aria-current="page">リスト</a>
+            <a href="{{ url_for('manage_supplies') }}">物資管理</a>
+        </nav>
 
-        <a href="{{ url_for('logout') }}" class="logout-button">ログアウト</a>
+        <a href="{{ url_for('logout') }}" class="mg-logout">ログアウト</a>
     </header>
 
     <main class="container pc-only">
