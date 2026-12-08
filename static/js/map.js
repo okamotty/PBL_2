@@ -413,6 +413,7 @@ function addLocateControl() {
                     radius: 50
                 }).addTo(shelterCircles);
 
+                //
                 async function savePeople() {
                     const people = parseNonNegativeInt(
                         document.getElementById('people-input').value
