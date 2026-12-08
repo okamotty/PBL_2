@@ -430,6 +430,9 @@ function addLocateControl() {
         }
         console.log('滞在時間(s)：',stayTime);
 
+        console.log("現在のセッション:", data.session);
+        console.log("エラー:", error);
+
         checkUser();
         User();        
 
