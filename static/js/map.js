@@ -413,26 +413,6 @@ function addLocateControl() {
                     radius: 50
                 }).addTo(shelterCircles);
 
-                //
-                async function savePeople() {
-                    const people = parseNonNegativeInt(
-                        document.getElementById('people-input').value
-                    );
-
-                    people++;
-
-                try {
-                    await updateShelterStatus(commonId, {
-                        current_people: people,
-                    });
-
-                } catch (error) {
-                    console.error('更新エラー:', error);
-                    alert('更新できませんでした。サーバーを確認してください。');
-
-                } finally {
-                   }
-                }
             }
 
         });
@@ -448,6 +428,7 @@ function addLocateControl() {
         }
         console.log('滞在時間(s)：',stayTime);
 
+        User();        
 
     });
 
@@ -920,3 +901,30 @@ addCrowdingLegend();
 
 // 避難所データを読み込む
 loadShelters();
+
+async function User() {
+    // ログイン中のユーザー情報を取得
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (error || !user) {
+        console.error("ユーザー情報を取得できません");
+        return;
+    }
+
+    // ユーザーIDを取得
+    const userId = user.id;
+
+    // 自分のユーザーIDと一致するレコードを更新
+    const { data, error: updateError } = await supabase
+        .from('user_data')
+        .update({
+            count:shelterCount
+        })
+        .eq('user_id', userId);
+
+    if (updateError) {
+        console.error("更新に失敗しました:", updateError);
+    } else {
+        console.log("データを更新しました");
+    }
+}
