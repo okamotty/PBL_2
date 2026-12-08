@@ -96,6 +96,15 @@ function displayShelters() {
 
         const row = document.createElement('tr');
 
+        // 物資不足度と配送優先度をパーセント表示に変換
+        const supplyScoreText = status.supply_score == null
+            ? "—"
+            : `${(status.supply_score * 100).toFixed(1)}%`;
+
+        const priorityText = status.priority == null
+            ? "—"
+            : `${(status.priority * 100).toFixed(1)}%`;
+
         row.innerHTML = `
             <td>${escapeHTML(shelter.shelter_name)}</td>
 
@@ -105,6 +114,8 @@ function displayShelters() {
                 </span>
             </td>
 
+            <td>${supplyScoreText}</td>
+            <td>${priorityText}</td>
             <td>${Number(status.current_people) || 0}人</td>
             <td>${Number(status.capacity) || 0}人</td>
             <td>${Number(status.supplies_water) || 0}L</td>

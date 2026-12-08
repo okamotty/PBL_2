@@ -12,6 +12,7 @@ from flask import (
 import os
 import math
 
+from logisitics import calculate_supply_priority
 from supabase import create_client, Client
 from dotenv import load_dotenv
 from functools import wraps
@@ -370,8 +371,21 @@ def get_status():
         people = int(item.get("current_people") or 0)
         capacity = int(item.get("capacity") or 0)
 
-        # 管理者にはすべての情報を返す
+        # 管理者にはすべての情報と配送関連の計算結果を返す
         if g.current_user["role"] == "admin":
+
+            # logisitics.py の計算関数を実行
+            logistics_result = calculate_supply_priority(item)
+
+            # 計算結果をステータス情報に追加
+            if logistics_result is not None:
+                item["supply_score"] = logistics_result["supply_score"]
+                item["priority"] = logistics_result["priority"]
+            else:
+                # 避難者が0人の場合
+                item["supply_score"] = None
+                item["priority"] = None
+
             status_map[common_id] = item
             continue
 
