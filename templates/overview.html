@@ -18,10 +18,12 @@
           href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/overview.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin_sp.css') }}">
 </head>
 <body>
 
-    <header class="ov-header">
+    <header class="ov-header pc-only">
         <p class="ov-title">避難所ステータスシステム</p>
 
         <nav class="ov-nav" aria-label="管理メニュー">
@@ -35,6 +37,12 @@
         </nav>
 
         <a href="{{ url_for('logout') }}" class="ov-logout">ログアウト</a>
+    </header>
+
+    <!-- スマホ用ヘッダー（3b） -->
+    <header class="sp-header sp-only">
+        <h1 class="sp-header-title">地図画面</h1>
+        <a href="{{ url_for('logout') }}" class="sp-logout">ログアウト</a>
     </header>
 
     <main class="ov-layout">
@@ -72,6 +80,12 @@
                 <p><span class="ov-dot" data-level="full"></span>満員</p>
                 <p><span class="ov-dot" data-level="unknown"></span>未設定</p>
             </div>
+
+            <!-- スマホ：選択中の避難所の人数変更へ（未選択なら一覧へ） -->
+            <a href="{{ url_for('manage') }}"
+               id="sp-people-fab"
+               class="sp-fab sp-only"
+               data-list-url="{{ url_for('manage') }}">人数<br>更新</a>
         </section>
 
         <!-- 右：避難所詳細 -->
@@ -134,6 +148,17 @@
         </aside>
 
     </main>
+
+    <nav class="sp-tabbar sp-only" aria-label="画面切り替え">
+        <a href="{{ url_for('manage_map') }}" class="sp-tab active" aria-current="page">
+            <span class="sp-tab-icon" aria-hidden="true">🗺</span>
+            <span class="sp-tab-label">地図</span>
+        </a>
+        <a href="{{ url_for('manage') }}" class="sp-tab">
+            <span class="sp-tab-icon" aria-hidden="true">☰</span>
+            <span class="sp-tab-label">一覧</span>
+        </a>
+    </nav>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="{{ url_for('static', filename='js/common.js') }}"></script>

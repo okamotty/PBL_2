@@ -734,3 +734,386 @@ body.modal-open {
         box-shadow: var(--shadow-button);
     }
 }
+
+/* ===== スマホ：避難所一覧（3a） ===== */
+@media screen and (max-width: 700px) {
+    body {
+        padding-bottom: 80px;
+        background-color: var(--soft-bg);
+        font-family: var(--font-ud);
+    }
+}
+
+.sp-list {
+    font-family: var(--font-ud);
+}
+
+.sp-list button {
+    font-family: inherit;
+}
+
+/* 集計（管理中・要対応・正常） */
+.sp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 6px 16px;
+    background-color: #1f5470; /* ヘッダーより一段濃い色 */
+}
+
+.sp-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border-radius: 10px;
+    background-color: white;
+}
+
+.sp-stat strong {
+    color: var(--navy);
+    font-size: 16px;
+    line-height: 22px;
+}
+
+.sp-stat span {
+    color: var(--text-cancel);
+    font-size: 10px;
+}
+
+.sp-updated {
+    margin: 0;
+    padding: 7px 8px;
+    background-color: #e0e9f4;
+    color: var(--text-cancel);
+    font-size: 10px;
+    text-align: center;
+    white-space: pre;
+}
+
+.sp-body {
+    max-width: 390px;
+    margin: 0 auto;
+    padding: 10px 20px 0;
+    box-sizing: border-box;
+}
+
+/* 検索 */
+.sp-search {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px 0 10px;
+    border-radius: 20px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.sp-search-icon {
+    width: 28px;
+    font-size: 16px;
+}
+
+.sp-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin-left: 6px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.sp-search input::placeholder {
+    color: #b2bcce;
+}
+
+.sp-search:focus-within {
+    box-shadow: 0 0 0 2px #93c5fd;
+}
+
+/* 絞り込み */
+.sp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.sp-list .sp-filter {
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    background-color: white;
+    color: var(--text-cancel);
+    font-size: 12px;
+}
+
+.sp-list .sp-filter.active {
+    border-color: var(--navy);
+    background-color: var(--navy);
+    color: white;
+    font-weight: 700;
+}
+
+/* 並び順 */
+.sp-sort-row {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.sp-sort-label,
+.sp-result-count {
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.sp-sorts {
+    display: flex;
+    gap: 8px;
+}
+
+.sp-list .sp-sort {
+    height: 24px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background-color: white;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.sp-list .sp-sort.active {
+    border-color: var(--blue);
+    background-color: var(--chip-plus-bg);
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.sp-list .sp-sort.active::after {
+    content: " ▼";
+}
+
+.sp-result-count {
+    margin-left: auto;
+}
+
+.sp-message,
+.sp-more {
+    margin: 16px 0 0;
+    color: var(--text-cancel);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* 避難所カード */
+.sp-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sp-card {
+    --level-color: var(--none);
+    --bar-color: var(--none);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 110px;
+    box-sizing: border-box;
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.sp-card[data-level="available"] { --level-color: var(--ok); }
+.sp-card[data-level="crowded"]   { --level-color: var(--warn); }
+.sp-card[data-level="full"]      { --level-color: var(--danger); }
+
+.sp-card[data-bar="ok"]      { --bar-color: var(--ok); }
+.sp-card[data-bar="warn"]    { --bar-color: var(--warn); }
+.sp-card[data-bar="danger"]  { --bar-color: var(--danger); }
+
+/* 要対応のカードは枠線で強調 */
+.sp-card.is-alert {
+    border-color: var(--level-color);
+}
+
+.sp-card.is-alert[data-level="available"],
+.sp-card.is-alert[data-level="unknown"] {
+    border-color: var(--danger);
+}
+
+/* 左端の色の帯 */
+.sp-card::before {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    top: 10.5px;
+    bottom: 10.5px;
+    width: 4px;
+    border-radius: 2px;
+    background-color: var(--bar-color);
+}
+
+/* カード本体（タップで人数変更画面を開く） */
+.sp-list .sp-card-main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    padding: 9px 4px 9px 12.5px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+}
+
+.sp-card-name {
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-card-people {
+    grid-column: 1;
+    color: var(--text-label);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.sp-card-meter {
+    grid-column: 1;
+    width: 100%;
+    max-width: 180px;
+    height: 5px;
+    margin-top: 6px;
+    border-radius: 3px;
+    background-color: var(--track);
+    overflow: hidden;
+}
+
+.sp-card-meter span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--level-color);
+}
+
+.sp-card-supplies {
+    grid-column: 1;
+    margin-top: 6px;
+    color: var(--text-cancel);
+    font-size: 11px;
+    line-height: 16px;
+    white-space: pre;
+}
+
+.sp-card-note {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    font-size: 9px;
+    line-height: 14px;
+}
+
+.sp-card-note.danger { color: var(--danger-text); }
+.sp-card-note.ok     { color: #0e7428; }
+
+/* 混雑状況・残日数のバッジ */
+.sp-badge,
+.sp-days {
+    justify-self: end;
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sp-badge {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 64px;
+    box-sizing: border-box;
+    height: 24px;
+    border-radius: 12px;
+    line-height: 24px;
+}
+
+.sp-badge[data-level="available"] { background-color: #e0fae7;        color: #0e7428; }
+.sp-badge[data-level="crowded"]   { background-color: var(--warn-bg); color: var(--warn-text); }
+.sp-badge[data-level="full"]      { background-color: #ffe5e5;        color: var(--danger-text); }
+.sp-badge[data-level="unknown"]   { background-color: var(--none-bg); color: var(--none-text); }
+
+.sp-days {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    align-self: center;
+    width: 84px;
+    box-sizing: border-box;
+    height: 22px;
+    border-radius: 11px;
+    line-height: 22px;
+}
+
+.sp-days[data-level="ok"]     { background-color: #e0fae7;        color: #0e7428; }
+.sp-days[data-level="warn"]   { background-color: var(--warn-bg); color: var(--warn-text); }
+.sp-days[data-level="danger"] { background-color: #ffe5e5;        color: var(--danger-text); }
+
+/* 右端の「物資更新」ボタン */
+.sp-card-supply-link {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 50px;
+    margin: 0 8px 0 4px;
+    border-radius: 8px;
+    background-color: var(--navy);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+}
+
+.sp-card-supply-link.is-danger {
+    background-color: var(--danger);
+}
+
+.sp-list .sp-card-main:focus-visible,
+.sp-card-supply-link:focus-visible,
+.sp-list .sp-filter:focus-visible,
+.sp-list .sp-sort:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.sp-card-name     { grid-row: 1; }
+.sp-card-people   { grid-row: 2; }
+.sp-card-meter    { grid-row: 3; }
+.sp-card-supplies { grid-row: 4; }
+.sp-card-note     { grid-row: 5; }

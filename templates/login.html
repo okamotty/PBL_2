@@ -1,37 +1,64 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ログイン | 避難所ステータスサービス</title>
-</head>
-<body>
-    <h1>避難所ステータスサービス</h1>
-    <h2>ログイン</h2>
+{% extends "mobile_base.html" %}
 
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+{% block title %}ログイン{% endblock %}
 
-    <form method="POST">
-        <div>
-            <label>メールアドレス</label>
-            <input type="email" name="email" required>
+{% block header %}
+    <header class="m-header is-tall">
+        <a href="{{ url_for('welcome') }}" class="m-back" aria-label="立場の選択へ戻る">←</a>
+        <p class="m-header-title">
+            {% if is_staff %}行政・スタッフ用管理画面{% else %}ログイン{% endif %}
+        </p>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <div class="login-logo" aria-hidden="true">
+        <img src="{{ url_for('static', filename='img/logo-circle.svg') }}"
+             width="104" height="104" alt="">
+        <span>避</span>
+    </div>
+
+    <h1 class="m-title login-title">避難所ステータスシステム</h1>
+    <p class="m-lead login-lead">
+        {% if is_staff %}行政・スタッフ向け管理画面{% else %}避難者・行政スタッフ共通ログイン{% endif %}
+    </p>
+
+    <form method="POST" class="m-card login-card">
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="m-flash" role="alert">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="m-field">
+            <label class="m-label" for="email">
+                {% if is_staff %}職員ID（メールアドレス）{% else %}メールアドレス{% endif %}
+            </label>
+            <input type="email" id="email" name="email" class="m-input"
+                   required autocomplete="username"
+                   placeholder="{% if is_staff %}例: staff@example.com{% else %}example@email.com{% endif %}">
         </div>
 
-        <div>
-            <label>パスワード</label>
-            <input type="password" name="password" required>
+        <div class="m-field">
+            <label class="m-label" for="password">パスワード</label>
+            <input type="password" id="password" name="password" class="m-input"
+                   required autocomplete="current-password">
         </div>
 
-        <button type="submit">ログイン</button>
+        <button type="submit" class="m-button">ログイン</button>
     </form>
 
-    <p>
-        アカウントを持っていない方は
-        <a href="{{ url_for('register') }}">新規登録</a>
-    </p>
-</body>
-</html>
+    {% if is_staff %}
+        <p class="login-note">
+            ※ このページは職員専用です。避難者の方は<br>
+            <a href="{{ url_for('register') }}" class="m-link">避難者登録</a>
+            からご利用いただけます。
+        </p>
+    {% else %}
+        <p class="login-note">
+            アカウントをお持ちでない方は
+            <a href="{{ url_for('register') }}" class="m-link">新規登録</a>
+        </p>
+    {% endif %}
+{% endblock %}

@@ -93,3 +93,63 @@ async function updateShelterStatus(commonId, fields) {
 
     return result;
 }
+
+// ===== 物資（管理一覧・物資更新画面で共通） =====
+
+// 物資の種類と、1人1日あたりの消費量・目標日数の初期値
+const SUPPLY_ITEMS = [
+    {
+        key: 'water',
+        field: 'supplies_water',
+        label: '水',
+        icon: '💧',
+        unit: 'L',
+        unitLong: 'リットル',
+        perDay: 2,
+        defaultDays: 7
+    },
+    {
+        key: 'food',
+        field: 'supplies_food',
+        label: '食料',
+        icon: '🍱',
+        unit: '食',
+        unitLong: '食',
+        perDay: 3,
+        defaultDays: 7
+    },
+    {
+        key: 'blanket',
+        field: 'supplies_blanket',
+        label: '毛布',
+        icon: '🛏',
+        unit: '枚',
+        unitLong: '枚',
+        perDay: 1,
+        defaultDays: 3
+    }
+];
+
+// 残日数がこの日数未満なら赤色（危険）にする
+const DANGER_DAYS = 2;
+
+// 在庫と避難者数から、残日数・不足量などを計算
+function calcSupply(item, stock, people, days) {
+    const dailyNeed = people * item.perDay;
+    const required = dailyNeed * days;
+    const shortage = Math.max(0, required - stock);
+
+    // 避難者がいなければ残日数は計算しない
+    if (dailyNeed === 0) {
+        return { required, shortage, remainingDays: null, level: 'none' };
+    }
+
+    const remainingDays = Math.floor(stock / dailyNeed);
+    let level = 'ok';
+
+    if (remainingDays < days) {
+        level = remainingDays < DANGER_DAYS ? 'danger' : 'warn';
+    }
+
+    return { required, shortage, remainingDays, level };
+}

@@ -94,7 +94,8 @@ def login_required(function):
         current_user = get_current_user()
 
         if current_user is None:
-            return redirect(url_for("login"))
+            # 未ログインの場合は、利用する立場の選択画面へ
+            return redirect(url_for("welcome"))
 
         g.current_user = current_user
         return function(*args, **kwargs)
@@ -131,14 +132,35 @@ def index():
     if g.current_user["role"] == "admin":
         return redirect(url_for("manage"))
 
+    # 指定避難所が未登録の避難者は、先に登録画面へ
+    if (
+        g.current_user["role"] == "evacuee"
+        and not g.current_user.get("designated_shelter_id")
+    ):
+        return redirect(url_for("register_shelter"))
+
     # 避難者は地図画面へ移動
     return render_template(
         "index.html",
         user_role=g.current_user["role"]
     )
 
+# 利用する立場（避難者／行政・スタッフ）の選択画面
+@app.route("/welcome")
+def welcome():
+
+    # ログイン済みなら、それぞれの画面へ
+    if "access_token" in session:
+        return redirect(url_for("index"))
+
+    return render_template("welcome.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
+
+    # ?for=staff のときは行政・スタッフ用の見た目で表示する
+    is_staff = request.args.get("for") == "staff"
 
     if request.method == "POST":
         email = request.form.get("email")
@@ -159,30 +181,54 @@ def login():
             print("ログインエラー:", error)
             flash("メールアドレスまたはパスワードが正しくありません。")
 
-    return render_template("login.html")
+    return render_template("login.html", is_staff=is_staff)
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
     if request.method == "POST":
+        nickname = (request.form.get("nickname") or "").strip()
         email = request.form.get("email")
-        password = request.form.get("password")
+        password = request.form.get("password") or ""
+        password_confirm = request.form.get("password_confirm") or ""
+
+        # 入力内容の確認
+        if len(password) < 6:
+            flash("パスワードは6文字以上で入力してください。")
+            return render_template("register.html", form=request.form)
+
+        if password != password_confirm:
+            flash("パスワード（確認）が一致しません。")
+            return render_template("register.html", form=request.form)
+
+        if request.form.get("agree") != "on":
+            flash("利用規約およびプライバシーポリシーへの同意が必要です。")
+            return render_template("register.html", form=request.form)
 
         try:
-            response = auth_supabase.auth.sign_up({
+            sign_up_data = {
                 "email": email,
                 "password": password
-            })
+            }
 
-            # メール確認が無効なら登録直後にログイン可能
+            # ニックネームはSupabaseのユーザー情報（メタデータ）に保存
+            if nickname:
+                sign_up_data["options"] = {
+                    "data": {"nickname": nickname[:30]}
+                }
+
+            response = auth_supabase.auth.sign_up(sign_up_data)
+
+            # メール確認が無効なら登録直後にログインし、
+            # 指定避難所の登録へ進む
             if response.session:
                 session.clear()
                 session["access_token"] = (
                     response.session.access_token
                 )
 
-                return redirect(url_for("index"))
+                return redirect(url_for("register_shelter"))
 
             flash(
                 "登録しました。メール確認が必要な場合は、"
@@ -193,14 +239,27 @@ def register():
         except Exception as error:
             print("登録エラー:", error)
             flash("アカウントを作成できませんでした。")
+            return render_template("register.html", form=request.form)
 
-    return render_template("register.html")
+    return render_template("register.html", form={})
+
+
+# 避難者の指定避難所登録画面（新規登録の次の画面）
+@app.route("/register/shelter")
+@login_required
+def register_shelter():
+
+    # 指定避難所の登録は避難者のみ
+    if g.current_user["role"] != "evacuee":
+        return redirect(url_for("index"))
+
+    return render_template("register_shelter.html")
 
 
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("login"))
+    return redirect(url_for("welcome"))
 
 # 避難所管理画面
 @app.route('/manage')

@@ -1,0 +1,100 @@
+/* ===== 管理者用スマホ画面（3a 一覧・3b 地図）で共通の部品 ===== */
+/* PCでは .sp-only で非表示になる */
+
+/* 上部のヘッダー（画面名 ＋ ログアウト） */
+.sp-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    padding: 0 16px 0 20px;
+    box-sizing: border-box;
+    background-color: var(--header-bg);
+    color: white;
+    font-family: var(--font-ud);
+}
+
+.sp-header-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sp-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: white;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* 下部のタブ（地図 / 一覧） */
+.sp-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-around;
+    height: 68px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background-color: white;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    font-family: var(--font-ud);
+}
+
+.sp-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 130px;
+    padding-top: 10px;
+    box-sizing: border-box;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.sp-tab-icon {
+    height: 28px;
+    font-size: 20px;
+    line-height: 28px;
+}
+
+.sp-tab-label {
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.sp-tab.active {
+    color: var(--navy);
+    font-weight: 700;
+}
+
+/* 選択中のタブの下線 */
+.sp-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 45px;
+    bottom: 7px;
+    width: 40px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--navy);
+}
+
+.sp-header a:focus-visible,
+.sp-tab:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}

@@ -1,0 +1,650 @@
+/* ===== スマホ向け画面（ロール選択・新規登録・指定避難所登録・ログイン） ===== */
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--page-bg);
+    color: var(--text-strong);
+    font-family: var(--font-ud);
+}
+
+p,
+h1,
+h2 {
+    margin: 0;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ----- ヘッダー ----- */
+.m-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    padding: 0 52px;
+    background-color: var(--navy);
+    color: white;
+}
+
+/* 行政・スタッフ用ログインは、上に細い帯がある分だけ高い */
+.m-header.is-tall {
+    height: 66px;
+    padding-top: 6px;
+    box-sizing: border-box;
+}
+
+.m-header-title {
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.m-back {
+    position: absolute;
+    left: 8px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.m-progress {
+    height: 4px;
+    background-color: #e2e8f0;
+}
+
+/* ----- 本文 ----- */
+.m-main {
+    max-width: 390px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+    box-sizing: border-box;
+}
+
+.m-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.m-lead {
+    margin-top: 10px;
+    color: var(--text-cancel);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.m-card {
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.m-flash {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* 丸いロゴ（避） */
+.m-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    margin: 30px auto 0;
+    border-radius: 50%;
+    background-color: var(--navy);
+    box-shadow: 0 6px 20px rgba(30, 58, 95, 0.3);
+    color: white;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+/* ----- 入力欄 ----- */
+.m-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-label);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.m-optional {
+    padding: 3px 9px;
+    border-radius: 9px;
+    background-color: var(--page-bg);
+    color: var(--text-cancel);
+    font-size: 9px;
+    font-weight: 400;
+}
+
+.m-input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 0 12px;
+    border: 1.5px solid var(--line-soft);
+    border-radius: 10px;
+    background-color: #f5f9ff;
+    color: var(--text-strong);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.m-input::placeholder {
+    color: #b2bcce;
+}
+
+.m-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.m-field + .m-field {
+    margin-top: 18px;
+}
+
+/* ----- ボタン ----- */
+.m-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+    border-radius: 14px;
+    background-color: var(--blue);
+    box-shadow: 0 6px 16px rgba(30, 58, 95, 0.3);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.m-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.m-button:focus-visible,
+.m-back:focus-visible,
+.role-button:focus-visible,
+.shelter-option:focus-visible,
+.m-link:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.m-link {
+    color: #0069ff;
+    text-decoration: none;
+}
+
+/* ===== 0：ロール選択 ===== */
+.welcome-page {
+    background-color: #f0f6ff;
+}
+
+.welcome-title {
+    margin-top: 18px;
+}
+
+.welcome-lead {
+    margin-top: 12px;
+}
+
+.welcome-rule {
+    width: 60px;
+    height: 2px;
+    margin: 16px auto 24px;
+    border: none;
+    background-color: rgba(37, 99, 235, 0.4);
+}
+
+.role-card {
+    position: relative;
+    padding: 26px 20px 24px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.role-card + .role-card {
+    margin-top: 20px;
+}
+
+.role-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 4px;
+    background-color: var(--role-color);
+}
+
+.role-card.evacuee {
+    --role-color: var(--ok);
+    --role-soft: #e0fae7;
+    --role-text: #0e7428;
+    --role-button: #0e7428;
+}
+
+.role-card.staff {
+    --role-color: var(--blue);
+    --role-soft: #e0efff;
+    --role-text: var(--navy);
+    --role-button: var(--blue);
+}
+
+.role-top {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    column-gap: 12px;
+}
+
+.role-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background-color: var(--role-soft);
+}
+
+.role-name {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.role-desc {
+    margin-top: 6px;
+    color: var(--text-cancel);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.role-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-top: 6px;
+    border-radius: 10px;
+    background-color: var(--role-button);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.role-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.role-tags li {
+    padding: 5px 10px;
+    border-radius: 12px;
+    background-color: var(--role-soft);
+    color: var(--role-text);
+    font-size: 10px;
+}
+
+/* ===== 1-1：避難者の新規登録 ===== */
+.register-title {
+    margin-top: 54px;
+    font-size: 20px;
+}
+
+.register-lead {
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.register-card {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+}
+
+.m-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 28px;
+    color: var(--text-label);
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.m-check input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #1d7de3;
+}
+
+.register-submit {
+    margin-top: 20px;
+    box-shadow: 0 6px 16px rgba(14, 116, 40, 0.35);
+}
+
+.register-login {
+    margin-top: 66px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text-cancel);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ===== 1-2：指定避難所の登録 ===== */
+.shelter-hero {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 38px auto 0;
+}
+
+.shelter-hero img {
+    position: absolute;
+    display: block;
+}
+
+.shelter-hero .hero-outer {
+    top: 0;
+    left: 0;
+}
+
+.shelter-hero .hero-middle {
+    top: 16px;
+    left: 28px;
+}
+
+.shelter-hero .hero-inner {
+    top: 29px;
+    left: 41px;
+}
+
+.shelter-title {
+    margin-top: 18px;
+}
+
+.shelter-lead {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.shelter-card {
+    margin-top: 20px;
+    padding: 20px;
+}
+
+.shelter-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.m-required {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--danger);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.shelter-search {
+    position: relative;
+    margin-top: 12px;
+}
+
+.shelter-search img {
+    position: absolute;
+    top: 15px;
+    left: 12px;
+    pointer-events: none;
+}
+
+.shelter-search .m-input {
+    height: 46px;
+    margin-top: 0;
+    padding-left: 34px;
+    border-color: var(--blue);
+    background-color: #f1f5fa;
+}
+
+.shelter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    /* デザインと同じく3件分の高さにして、残りはスクロールで表示 */
+    max-height: 200px;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.shelter-option {
+    --level-color: var(--none);
+    position: relative;
+    display: grid;
+    grid-template-columns: 12px 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: center;
+    width: 100%;
+    min-height: 62px;
+    box-sizing: border-box;
+    padding: 9px 10px 9px 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: white;
+    text-align: left;
+}
+
+.shelter-option[data-level="available"] { --level-color: var(--ok); }
+.shelter-option[data-level="crowded"]   { --level-color: var(--warn); }
+.shelter-option[data-level="full"]      { --level-color: var(--danger); }
+
+.shelter-option[aria-checked="true"] {
+    border: 1.5px solid var(--blue);
+    background-color: var(--page-bg);
+}
+
+.option-dot {
+    grid-row: 1;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--level-color);
+}
+
+.option-check {
+    position: absolute;
+    top: 22px;
+    left: 8px;
+    display: none;
+}
+
+.shelter-option[aria-checked="true"] .option-check {
+    display: block;
+}
+
+.option-name {
+    grid-row: 1;
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.option-address {
+    grid-column: 2;
+    grid-row: 2;
+    overflow: hidden;
+    color: var(--text-cancel);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.option-status {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px 3px 7px;
+    border-radius: 11px;
+    background-color: #f1f5fa;
+    color: var(--text-cancel);
+    font-size: 10px;
+}
+
+.shelter-option[aria-checked="true"] .option-status {
+    background-color: #e0efff;
+}
+
+.option-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--level-color);
+}
+
+.shelter-note {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.shelter-message {
+    min-height: 1.4em;
+    margin-top: 16px;
+    color: var(--danger);
+    font-size: 13px;
+    text-align: center;
+}
+
+.shelter-submit {
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+}
+
+/* ===== 3：ログイン ===== */
+.login-logo {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    margin: 34px auto 0;
+}
+
+.login-logo img {
+    position: absolute;
+    top: -12px;
+    left: -16px;
+    display: block;
+}
+
+.login-logo span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.login-title {
+    margin-top: 20px;
+    font-size: 20px;
+}
+
+.login-lead {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+.login-card {
+    margin-top: 34px;
+    padding: 28px 24px 44px;
+}
+
+.login-card .m-label {
+    color: var(--text-strong);
+    font-size: 13px;
+}
+
+.login-card .m-input {
+    border: 1px solid #e2e8f0;
+    background-color: #f1f5fa;
+    font-size: 15px;
+}
+
+.login-card .m-input::placeholder {
+    color: var(--text-muted);
+}
+
+.login-card .m-button {
+    margin-top: 26px;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.login-note {
+    margin-top: 24px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}

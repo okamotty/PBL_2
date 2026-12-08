@@ -18,6 +18,17 @@ const markers = new Map();
 
 let selectedId = null;
 
+// スマホ表示かどうか（theme.css の .sp-only と同じ幅）
+const spMedia = window.matchMedia('(max-width: 700px)');
+
+// スマホで地図のマーカーをタップしたときに出すカード
+const spPopup = L.popup({
+    className: 'sp-popup-wrap',
+    closeButton: false,
+    offset: [0, -26],
+    autoPanPadding: [16, 16]
+});
+
 // ----- 地図の初期設定（避難者用の地図画面と同じ国土地理院タイル） -----
 const map = L.map('map', { zoomControl: true })
     .setView([35.1815, 136.9064], 12);
@@ -264,6 +275,54 @@ function selectShelter(commonId, options = {}) {
     history.replaceState(null, '', url);
 
     updateSuppliesLink();
+    updateSpPeopleLinks();
+
+    if (spMedia.matches && hasLocation(shelter)) {
+        openSpPopup(shelter);
+    }
+}
+
+// スマホ：人数変更画面（一覧画面の人数変更）へのURL。閉じたら地図へ戻る
+function getPeopleEditUrl(commonId) {
+    const listUrl = document.getElementById('sp-people-fab').dataset.listUrl;
+
+    return `${listUrl}?edit=${encodeURIComponent(commonId)}&back=map`;
+}
+
+// 右下の「人数更新」ボタンは、選択中の避難所の人数変更を開く
+function updateSpPeopleLinks() {
+    const fab = document.getElementById('sp-people-fab');
+
+    fab.href = selectedId === null
+        ? fab.dataset.listUrl
+        : getPeopleEditUrl(selectedId);
+}
+
+// スマホ：選択した避難所のカードを地図上に表示
+function openSpPopup(shelter) {
+    const status = getStatus(shelter.common_id);
+    const people = getPeople(shelter.common_id);
+    const capacity = Number(status.capacity) || 0;
+    const crowding = getCrowdingInfo(status);
+
+    const peopleText = capacity > 0
+        ? `${people.toLocaleString()} / ${capacity.toLocaleString()}人`
+        : `${people.toLocaleString()}人`;
+
+    spPopup
+        .setLatLng([shelter.latitude, shelter.longitude])
+        .setContent(`
+            <div class="sp-popup" data-level="${crowding.className}">
+                <div class="sp-popup-top">
+                    <span class="sp-popup-name">${escapeHTML(shelter.shelter_name || '名称不明')}</span>
+                    <span class="sp-popup-badge">${crowding.label}</span>
+                </div>
+                <p class="sp-popup-people">${peopleText}</p>
+                <a class="sp-popup-button"
+                   href="${escapeHTML(getPeopleEditUrl(shelter.common_id))}">人数を変更する →</a>
+            </div>
+        `)
+        .openOn(map);
 }
 
 // 「物資管理」タブを押したら、選択中の避難所が選ばれた状態で開くようにする

@@ -602,3 +602,172 @@ button {
         max-height: 70vh;
     }
 }
+
+/* ===== スマホ：地図画面（3b） ===== */
+@media screen and (max-width: 700px) {
+    body {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        padding-bottom: 68px;
+        box-sizing: border-box;
+        background-color: #ecf1f6;
+    }
+
+    /* 地図だけを全面に表示（一覧と詳細は「一覧」タブ側で扱う） */
+    .ov-layout {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .ov-sidebar,
+    .ov-detail {
+        display: none;
+    }
+
+    .ov-map-area {
+        flex: 1;
+        height: auto;
+    }
+
+    /* 凡例は左下に小さく */
+    .ov-legend {
+        left: 10px;
+        bottom: 10px;
+        width: 180px;
+        box-sizing: border-box;
+        gap: 4px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background-color: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        color: var(--text-label);
+        font-size: 10px;
+    }
+
+    .ov-legend-title {
+        margin-bottom: 2px;
+        color: var(--text-strong);
+    }
+
+    .ov-legend .ov-dot {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+/* 右下の「人数更新」ボタン */
+.sp-fab {
+    position: absolute;
+    right: 12px;
+    bottom: 28px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--navy);
+    box-shadow: 0 4px 14px rgba(30, 58, 95, 0.4);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+}
+
+.sp-fab:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* マーカーをタップしたときのカード（Leafletのポップアップ） */
+.sp-popup-wrap .leaflet-popup-content-wrapper {
+    padding: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+
+.sp-popup-wrap .leaflet-popup-content {
+    width: 220px !important;
+    margin: 0;
+    font-family: var(--font-ud);
+}
+
+.sp-popup-wrap .leaflet-popup-tip-container {
+    display: none;
+}
+
+.sp-popup {
+    position: relative;
+    padding: 10px 12px 8px 12px;
+}
+
+/* 左端の色の帯 */
+.sp-popup::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 2px;
+    background-color: var(--level-color);
+}
+
+.sp-popup-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.sp-popup-name {
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-popup-badge {
+    flex-shrink: 0;
+    min-width: 60px;
+    height: 20px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background-color: var(--level-bg);
+    color: var(--level-text);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+.sp-popup-people {
+    margin: 2px 0 0 !important;
+    color: var(--text-label);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+}
+
+.sp-popup-wrap a.sp-popup-button {
+    display: block;
+    height: 28px;
+    margin-top: 2px;
+    border-radius: 8px;
+    background-color: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+    text-decoration: none;
+}
