@@ -430,8 +430,7 @@ function addLocateControl() {
         }
         console.log('滞在時間(s)：',stayTime);
 
-        console.log("現在のセッション:", data.session);
-        console.log("エラー:", error);
+        otameshi();
 
         checkUser();
         User();        
@@ -964,4 +963,10 @@ async function checkUser() {
     }
 
     console.log("ユーザーID:", userData.user.id);
+}
+
+async function otameshi() {
+    const { data, error } = await supabase.auth.getSession();
+    console.log("現在のセッション:", data.session);
+    console.log("エラー:", error);
 }
