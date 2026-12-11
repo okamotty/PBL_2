@@ -779,7 +779,6 @@ body.modal-open {
     }
 }
 
-<<<<<<< HEAD
 /* =====================================
     避難所管理画面：テーブル幅の調整
 ===================================== */
@@ -881,7 +880,7 @@ body.modal-open {
     white-space: nowrap;
     box-sizing: border-box;
 }
-=======
+
 /* ===== スマホ：避難所一覧（3a） ===== */
 @media screen and (max-width: 700px) {
     body {
@@ -1264,4 +1263,3 @@ body.modal-open {
 .sp-card-meter    { grid-row: 3; }
 .sp-card-supplies { grid-row: 4; }
 .sp-card-note     { grid-row: 5; }
->>>>>>> main
