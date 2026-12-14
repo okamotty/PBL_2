@@ -271,8 +271,9 @@ function displayShelters(geojson, statusData) {
 }
 
 
+
 // ========================================
-// 現在地取得機能
+// 現在地取得・入退所自動判定機能
 // ========================================
 
 function addLocateControl() {
@@ -282,7 +283,75 @@ function addLocateControl() {
         return;
     }
 
+    // 判定に使用する設定
+    const ENTRY_RADIUS = 100;       // 入所判定の距離（m）
+    const EXIT_RADIUS = 150;        // 退所判定の距離（m）
+    const ENTRY_TIME = 5 * 60 * 1000; // 入所まで5分
+    const EXIT_TIME = 2 * 60 * 1000;  // 退所まで2分
+    const MAX_ACCURACY = 50;        // GPS誤差の上限（m）
+
+    // GPS取得状態
+    let watchId = null;
+
+    // 入所判定用
+    let candidateShelterId = null;
+    let insideSince = null;
+
+    // 退所判定用
+    let activeShelterId = null;
+    let outsideSince = null;
+
+    let lastPositionTime = null;
+
+    let entryRequestInProgress = false;
+    let exitRequestInProgress = false;
+
+    // 現在地のマーカー表示用
+    const locationLayer = L.layerGroup().addTo(map);
+
+    // ------------------------------------
+    // 入退所履歴をFlask APIに送信
+    // ------------------------------------
+    async function sendPresence(commonId, action) {
+
+        try {
+
+            const response = await fetch('/api/shelter-presence', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    common_id: commonId,
+                    action: action
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || '入退所の記録に失敗しました。');
+            }
+
+            console.log(data.message);
+
+            return true;
+
+        } catch (error) {
+
+            console.error('入退所記録エラー:', error);
+
+            return false;
+        }
+    }
+
+    // ------------------------------------
     // 現在地ボタンを作成
+    // ------------------------------------
     const LocateControl = L.Control.extend({
 
         options: {
@@ -304,7 +373,7 @@ function addLocateControl() {
 
             button.innerHTML = '📍';
             button.href = '#';
-            button.title = '現在地を表示';
+            button.title = 'GPS監視を開始・停止';
 
             button.style.fontSize = '18px';
             button.style.textAlign = 'center';
@@ -315,153 +384,294 @@ function addLocateControl() {
             button.style.display = 'block';
             button.style.backgroundColor = 'white';
 
-            // ボタンのクリックイベント
             L.DomEvent.on(button, 'click', function (event) {
 
                 L.DomEvent.preventDefault(event);
 
-                map.locate({
-                    setView: true,
-                    maxZoom: 16
-                });
+                // GPS監視中なら停止
+                if (watchId !== null) {
+
+                    navigator.geolocation.clearWatch(watchId);
+
+                    watchId = null;
+                    candidateShelterId = null;
+                    insideSince = null;
+                    outsideSince = null;
+                    lastPositionTime = null;
+
+                    button.innerHTML = '📍';
+
+                    console.log('GPS監視を停止しました。');
+
+                    return;
+                }
+
+                if (!shelterGeoJSON || !shelterGeoJSON.features.length) {
+                    alert('避難所データを読み込んでから開始してください。');
+                    return;
+                }
+
+                // GPS監視を開始
+                watchId = navigator.geolocation.watchPosition(
+
+                    async function (position) {
+
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+                        const now = Date.now();
+
+                        // 前回取得から60秒以上空いた場合、
+                        // 継続して滞在したとは判定しない
+                        if (
+                            lastPositionTime !== null &&
+                            now - lastPositionTime > 60000
+                        ) {
+                            candidateShelterId = null;
+                            insideSince = null;
+                            outsideSince = null;
+                        }
+
+                        lastPositionTime = now;
+
+                        // GPS精度が悪い場合は判定しない
+                        if (accuracy > MAX_ACCURACY) {
+                            console.log('GPS精度が不足しています:', accuracy);
+                            return;
+                        }
+
+                        const currentLatlng = L.latLng(lat, lng);
+
+                        // 現在地を表示
+                        locationLayer.clearLayers();
+
+                        L.marker(currentLatlng)
+                            .bindPopup(
+                                `現在地：GPS誤差 約${Math.round(accuracy)}m`
+                            )
+                            .addTo(locationLayer);
+
+                        L.circle(currentLatlng, {
+                            radius: accuracy
+                        }).addTo(locationLayer);
+
+                        map.setView(currentLatlng, 16);
+
+                        // --------------------------------
+                        // 避難所との距離を計算
+                        // --------------------------------
+
+                        let nearestShelter = null;
+                        let nearestDistance = Infinity;
+
+                        shelterGeoJSON.features.forEach(function (feature) {
+
+                            if (!feature || !feature.geometry) {
+                                return;
+                            }
+
+                            const coordinates = feature.geometry.coordinates;
+
+                            if (
+                                !Array.isArray(coordinates) ||
+                                coordinates.length < 2
+                            ) {
+                                return;
+                            }
+
+                            const shelterLatlng = L.latLng(
+                                Number(coordinates[1]),
+                                Number(coordinates[0])
+                            );
+
+                            const distance = currentLatlng.distanceTo(
+                                shelterLatlng
+                            );
+
+                            if (distance < nearestDistance) {
+                                nearestDistance = distance;
+                                nearestShelter = feature;
+                            }
+
+                        });
+
+                        // --------------------------------
+                        // 入所済みの場合：退所判定
+                        // --------------------------------
+
+                        if (activeShelterId !== null) {
+
+                            const activeFeature =
+                                shelterGeoJSON.features.find(
+                                    feature =>
+                                        String(feature.properties.common_id) ===
+                                        String(activeShelterId)
+                                );
+
+                            if (!activeFeature) {
+                                return;
+                            }
+
+                            const coordinates =
+                                activeFeature.geometry.coordinates;
+
+                            const activeLatlng = L.latLng(
+                                Number(coordinates[1]),
+                                Number(coordinates[0])
+                            );
+
+                            const distance = currentLatlng.distanceTo(
+                                activeLatlng
+                            );
+
+                            if (distance <= EXIT_RADIUS) {
+
+                                outsideSince = null;
+
+                            } else {
+
+                                if (outsideSince === null) {
+                                    outsideSince = now;
+                                }
+
+                                const outsideDuration =
+                                    now - outsideSince;
+
+                                console.log(
+                                    '退所判定まで残り:',
+                                    Math.max(
+                                        0,
+                                        Math.ceil(
+                                            (EXIT_TIME - outsideDuration) / 1000
+                                        )
+                                    ),
+                                    '秒'
+                                );
+
+                                if (
+                                    outsideDuration >= EXIT_TIME &&
+                                    !exitRequestInProgress
+                                ) {
+
+                                    exitRequestInProgress = true;
+
+                                    const success = await sendPresence(
+                                        activeShelterId,
+                                        'exit'
+                                    );
+
+                                    if (success) {
+                                        activeShelterId = null;
+                                        outsideSince = null;
+
+                                        console.log('退所を記録しました。');
+                                    }
+
+                                    exitRequestInProgress = false;
+                                }
+                            }
+
+                            return;
+                        }
+
+                        // --------------------------------
+                        // 未入所の場合：入所判定
+                        // --------------------------------
+
+                        if (
+                            !nearestShelter ||
+                            nearestDistance > ENTRY_RADIUS
+                        ) {
+                            candidateShelterId = null;
+                            insideSince = null;
+                            return;
+                        }
+
+                        const commonId =
+                            nearestShelter.properties.common_id;
+
+                        // 判定対象の避難所が変わった場合
+                        if (
+                            String(candidateShelterId) !== String(commonId)
+                        ) {
+
+                            candidateShelterId = commonId;
+                            insideSince = now;
+
+                            console.log(
+                                '入所判定を開始:',
+                                nearestShelter.properties.name
+                            );
+
+                        }
+
+                        const insideDuration = now - insideSince;
+
+                        console.log(
+                            '入所判定まで残り:',
+                            Math.max(
+                                0,
+                                Math.ceil(
+                                    (ENTRY_TIME - insideDuration) / 1000
+                                )
+                            ),
+                            '秒'
+                        );
+
+                        // 5分間滞在したら入所を記録
+                        if (
+                            insideDuration >= ENTRY_TIME &&
+                            !entryRequestInProgress
+                        ) {
+
+                            entryRequestInProgress = true;
+
+                            const success = await sendPresence(
+                                commonId,
+                                'enter'
+                            );
+
+                            if (success) {
+
+                                activeShelterId = commonId;
+
+                                candidateShelterId = null;
+                                insideSince = null;
+
+                                console.log('入所を記録しました。');
+                            }
+
+                            entryRequestInProgress = false;
+                        }
+
+                    },
+
+                    function (error) {
+
+                        console.error('GPS取得エラー:', error);
+
+                    },
+
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 10000,
+                        timeout: 20000
+                    }
+
+                );
+
+                button.innerHTML = '⏹';
+
+                console.log('GPS監視を開始しました。');
+
             });
 
             return container;
         }
+
     });
 
     map.addControl(new LocateControl());
-
-    const shelterLatlng=[];
-
-    // 現在地の取得に成功した場合
-    map.on('locationfound', function (event) {
-
-        if(shelterGeoJSON===null){
-            console.log('避難所データがまだ読み込まれていません。');
-            return;
-        }
-
-        shelterCircles.clearLayers();
-
-        const radius = event.accuracy / 2;
-
-        L.marker(event.latlng)
-            .addTo(map)
-            .bindPopup(
-                `現在地から約${Math.round(radius)}m以内にいます`
-            )
-            .openPopup();
-
-        L.circle(event.latlng, radius).addTo(map);
-
-            //追加実験用
-        const testCurrent = L.latLng(
-            event.latlng.lat,
-            event.latlng.lng
-        );
-        const testShelter = L.latLng(
-            35.111092,
-            136.792548
-        );
-        console.log(
-            'テスト距離:',
-            testCurrent.distanceTo(testShelter)
-        );
-
-
-        let shelterCount=0;
-        let inTime=0;
-        let outTime=0;
-
-        shelterGeoJSON.features.forEach(function (feature, index) {
-
-            console.log('処理中の避難所番号:', index);
-
-            // geometryが存在するか確認
-            if (!feature || !feature.geometry) {
-                console.warn('geometryが存在しません:', feature);
-                return;
-            }
-
-            const coordinates = feature.geometry.coordinates;
-
-            // coordinatesが正しいか確認
-            if (
-                !Array.isArray(coordinates) ||
-                coordinates.length < 2 ||
-                coordinates[0] == null ||
-                coordinates[1] == null
-            ) {
-                console.warn('座標が不正です:', feature);
-            return;
-            }
-
-            // 避難所の座標を生成
-            const shelterLatlng = L.latLng(
-                Number(coordinates[1]),
-                Number(coordinates[0])
-            );
-
-            // 座標が正常か確認
-            if (
-                !Number.isFinite(shelterLatlng.lat) ||
-                !Number.isFinite(shelterLatlng.lng)
-            ) {
-                console.warn('Leaflet座標が不正です:', feature);
-                return;
-            }
-
-            console.log('避難所:', feature.properties.name);
-            console.log('避難所の座標:', shelterLatlng);
-
-            // 距離計算
-            const distance = event.latlng.distanceTo(shelterLatlng);
-
-            console.log('距離:', distance, 'm');
-
-            // 1000m以内なら円を表示
-            if (distance <= 1000) {
-                L.circle(shelterLatlng, {
-                    color: 'red',
-                    fillColor: '#f00',
-                    fillOpacity: 0.2,
-                    radius: 50
-                }).addTo(shelterCircles);
-            }
-
-            if(distance<=50){
-                shelterCount++;
-                inTime=Date.now();
-                L.circle(shelterLatlng, {
-                    color: 'green',
-                    fillColor: '#0f0',
-                    fillOpacity: 0.2,
-                    radius: 50
-                }).addTo(shelterCircles);
-            }
-
-        });
-
-        outTime=Date.now();
-        console.log('回数：', shelterCount);
-        console.log('入所時間：',inTime);
-        console.log('退所時間：',outTime);
-        let diffTime=outTime-inTime;
-        let stayTime=diffTime/1000;
-        console.log('滞在時間(s)：',stayTime);
-
-    });
-
-
-    // 現在地の取得に失敗した場合
-    map.on('locationerror', function () {
-
-        alert(
-            '現在地を取得できませんでした。' +
-            'ブラウザの位置情報の権限やGPS設定をご確認ください。'
-        );
-    });
 }
 
 

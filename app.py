@@ -17,6 +17,7 @@ from supabase import create_client, Client
 from dotenv import load_dotenv
 from functools import wraps
 from flask import g, redirect, url_for, jsonify
+from datetime import datetime, timezone
 
 # .envファイルの読み込み
 load_dotenv()
@@ -933,6 +934,125 @@ def update_status():
             "message": "データの更新に失敗しました。"
         }), 500
 
+
+# ========================================
+# 避難者の入退所履歴を保存するAPI
+# ========================================
+
+@app.route('/api/shelter-presence', methods=['POST'])
+@login_required
+def update_shelter_presence():
+
+    # 避難者のみ利用可能
+    if g.current_user["role"] != "evacuee":
+        return jsonify({
+            "success": False,
+            "message": "避難者のみ利用できます。"
+        }), 403
+
+    try:
+        data = request.get_json(silent=True) or {}
+
+        # 送信された情報を取得
+        common_id = data.get("common_id")
+        action = data.get("action")
+
+        # 入力内容を確認
+        if not common_id or action not in ("enter", "exit"):
+            return jsonify({
+                "success": False,
+                "message": "避難所IDまたは入退所情報が正しくありません。"
+            }), 400
+
+        # ログイン中のユーザーIDを取得
+        evacuee_id = g.current_user["user_id"]
+
+        # 避難所が存在するか確認
+        shelter_response = (
+            supabase.table("shelters")
+            .select("common_id")
+            .eq("common_id", common_id)
+            .limit(1)
+            .execute()
+        )
+
+        if not shelter_response.data:
+            return jsonify({
+                "success": False,
+                "message": "指定された避難所が見つかりません。"
+            }), 404
+
+        # evacueesにユーザーIDを登録
+        # すでに登録されている場合は重複登録しない
+        supabase.table("evacuees").upsert(
+            {"evacuee_id": evacuee_id},
+            on_conflict="evacuee_id",
+            ignore_duplicates=True
+        ).execute()
+
+        # このユーザーの最新の入退所履歴を取得
+        history_response = (
+            supabase.table("shelter_history")
+            .select("common_id, action, recorded_at")
+            .eq("evacuee_id", evacuee_id)
+            .order("recorded_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        latest_history = (
+            history_response.data[0]
+            if history_response.data else None
+        )
+
+        # 入所の場合
+        if action == "enter":
+
+            # すでに入所中の場合は重複登録しない
+            if latest_history and latest_history["action"] == "enter":
+                return jsonify({
+                    "success": False,
+                    "message": "すでに入所中です。"
+                }), 409
+
+        # 退所の場合
+        else:
+
+            # 入所履歴がない、または別の避難所の場合は拒否
+            if (
+                not latest_history
+                or latest_history["action"] != "enter"
+                or latest_history["common_id"] != common_id
+            ):
+                return jsonify({
+                    "success": False,
+                    "message": "退所できる状態ではありません。"
+                }), 409
+
+        # 入退所履歴を保存
+        supabase.table("shelter_history").insert({
+            "evacuee_id": evacuee_id,
+            "common_id": common_id,
+            "action": action,
+            "recorded_at": datetime.now(timezone.utc).isoformat()
+        }).execute()
+
+        return jsonify({
+            "success": True,
+            "message": (
+                "入所を記録しました。"
+                if action == "enter"
+                else "退所を記録しました。"
+            )
+        })
+
+    except Exception as error:
+        print("入退所履歴保存エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "入退所履歴の保存に失敗しました。"
+        }), 500
 
 
 if __name__ == '__main__':
