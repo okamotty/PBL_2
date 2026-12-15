@@ -25,17 +25,6 @@
             <p id="form-error" class="m-flash hidden" role="alert"></p>
 
             <div class="m-field">
-                <label class="m-label" for="nickname">
-                    ニックネーム（任意）
-                    <span class="m-optional">任意</span>
-                </label>
-                <input type="text" id="nickname" name="nickname" class="m-input"
-                       maxlength="30" autocomplete="nickname"
-                       placeholder="例：田中太郎"
-                       value="{{ form.get('nickname', '') }}">
-            </div>
-
-            <div class="m-field">
                 <label class="m-label" for="email">メールアドレス</label>
                 <input type="email" id="email" name="email" class="m-input"
                        required autocomplete="email"
