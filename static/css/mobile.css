@@ -133,15 +133,6 @@ button {
     font-weight: 700;
 }
 
-.m-optional {
-    padding: 3px 9px;
-    border-radius: 9px;
-    background-color: var(--page-bg);
-    color: var(--text-cancel);
-    font-size: 9px;
-    font-weight: 400;
-}
-
 .m-input {
     display: block;
     width: 100%;

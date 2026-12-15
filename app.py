@@ -190,7 +190,6 @@ def login():
 def register():
 
     if request.method == "POST":
-        nickname = (request.form.get("nickname") or "").strip()
         email = request.form.get("email")
         password = request.form.get("password") or ""
         password_confirm = request.form.get("password_confirm") or ""
@@ -213,12 +212,6 @@ def register():
                 "email": email,
                 "password": password
             }
-
-            # ニックネームはSupabaseのユーザー情報（メタデータ）に保存
-            if nickname:
-                sign_up_data["options"] = {
-                    "data": {"nickname": nickname[:30]}
-                }
 
             response = auth_supabase.auth.sign_up(sign_up_data)
 
