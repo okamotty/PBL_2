@@ -936,6 +936,66 @@ def update_status():
 
 
 # ========================================
+# 避難者の現在の入所状態を取得するAPI
+# ========================================
+
+@app.route('/api/shelter-presence', methods=['GET'])
+@login_required
+def get_shelter_presence():
+
+    # 避難者のみ利用可能
+    if g.current_user["role"] != "evacuee":
+        return jsonify({
+            "success": False,
+            "message": "避難者のみ利用できます。"
+        }), 403
+
+    try:
+        evacuee_id = g.current_user["user_id"]
+
+        # このユーザーの最新の入退所履歴を取得
+        response = (
+            supabase.table("shelter_history")
+            .select("common_id, action, recorded_at")
+            .eq("evacuee_id", evacuee_id)
+            .order("recorded_at", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        latest_history = (
+            response.data[0]
+            if response.data else None
+        )
+
+        # 最新履歴がenterなら入所中
+        if (
+            latest_history
+            and latest_history["action"] == "enter"
+        ):
+            return jsonify({
+                "success": True,
+                "active": True,
+                "common_id": latest_history["common_id"]
+            })
+
+        # 入所していない場合
+        return jsonify({
+            "success": True,
+            "active": False,
+            "common_id": None
+        })
+
+    except Exception as error:
+        print("入所状態取得エラー:", error)
+
+        return jsonify({
+            "success": False,
+            "message": "入所状態の取得に失敗しました。"
+        }), 500
+
+
+# ========================================
 # 避難者の入退所履歴を保存するAPI
 # ========================================
 

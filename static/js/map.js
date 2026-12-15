@@ -28,8 +28,7 @@ L.tileLayer(
 // HTML表示用の文字列変換
 // ========================================
 
-// データにHTMLタグなどが含まれていても、
-// HTMLとして実行されないようにする
+// データにHTMLタグなどが含まれていても、HTMLとして実行されないようにする
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, function (char) {
         return {
@@ -286,9 +285,9 @@ function addLocateControl() {
     // 判定に使用する設定
     const ENTRY_RADIUS = 100;       // 入所判定の距離（m）
     const EXIT_RADIUS = 150;        // 退所判定の距離（m）
-    const ENTRY_TIME = 5 * 60 * 1000; // 入所まで5分
-    const EXIT_TIME = 2 * 60 * 1000;  // 退所まで2分
-    const MAX_ACCURACY = 50;        // GPS誤差の上限（m）
+    const ENTRY_TIME = 1 * 60 * 1000; // 入所まで1分
+    const EXIT_TIME = 0.5 * 60 * 1000;  // 退所まで2分
+    const MAX_ACCURACY = 150;        // GPS誤差の上限（m）
 
     // GPS取得状態
     let watchId = null;
@@ -300,6 +299,52 @@ function addLocateControl() {
     // 退所判定用
     let activeShelterId = null;
     let outsideSince = null;
+
+
+    // ------------------------------------
+    // 入所状態を復元
+    // ------------------------------------
+    async function restoreShelterPresence() {
+
+        try {
+
+            const response = await fetch('/api/shelter-presence');
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || '入所状態を取得できませんでした。'
+                );
+            }
+
+            if (data.active) {
+
+                activeShelterId = data.common_id;
+
+                console.log(
+                    '入所状態を復元しました:',
+                    activeShelterId
+                );
+
+            } else {
+
+                activeShelterId = null;
+
+                console.log('現在、入所していません。');
+
+            }
+
+            return true;
+
+        } catch (error) {
+
+            console.error('入所状態の復元エラー:', error);
+
+            return false;
+        }
+    }
+
 
     let lastPositionTime = null;
 
@@ -384,7 +429,7 @@ function addLocateControl() {
             button.style.display = 'block';
             button.style.backgroundColor = 'white';
 
-            L.DomEvent.on(button, 'click', function (event) {
+            L.DomEvent.on(button, 'click', async function (event) {
 
                 L.DomEvent.preventDefault(event);
 
@@ -411,6 +456,14 @@ function addLocateControl() {
                     return;
                 }
 
+                // 入所状態を復元
+                const restored = await restoreShelterPresence();
+
+                if (!restored) {
+                    alert('入所状態を取得できませんでした。');
+                    return;
+                }
+
                 // GPS監視を開始
                 watchId = navigator.geolocation.watchPosition(
 
@@ -427,9 +480,13 @@ function addLocateControl() {
                             lastPositionTime !== null &&
                             now - lastPositionTime > 60000
                         ) {
+                            console.log("GPS取得間隔が60秒を超えました:", {
+                                elapsed: Math.round((now - lastPositionTime) / 1000)
+                            });
+
+                            // 入所判定だけリセットする
                             candidateShelterId = null;
                             insideSince = null;
-                            outsideSince = null;
                         }
 
                         lastPositionTime = now;
@@ -524,10 +581,11 @@ function addLocateControl() {
                                 activeLatlng
                             );
 
+                            console.log("退所判定の距離:", Math.round(distance), "m");
+
                             if (distance <= EXIT_RADIUS) {
-
+                                console.log("避難所の近くに戻りました");
                                 outsideSince = null;
-
                             } else {
 
                                 if (outsideSince === null) {
@@ -582,6 +640,13 @@ function addLocateControl() {
                             !nearestShelter ||
                             nearestDistance > ENTRY_RADIUS
                         ) {
+                            console.log("入所判定リセット：避難所から離れています", {
+                                nearestDistance: Math.round(nearestDistance),
+                                entryRadius: ENTRY_RADIUS,
+                                accuracy: Math.round(accuracy),
+                                nearestShelter: nearestShelter?.properties?.name
+                            });
+
                             candidateShelterId = null;
                             insideSince = null;
                             return;
@@ -594,6 +659,10 @@ function addLocateControl() {
                         if (
                             String(candidateShelterId) !== String(commonId)
                         ) {
+                            console.log("入所判定対象が変更されました", {
+                                previous: candidateShelterId,
+                                current: commonId
+                            });
 
                             candidateShelterId = commonId;
                             insideSince = now;
@@ -602,7 +671,6 @@ function addLocateControl() {
                                 '入所判定を開始:',
                                 nearestShelter.properties.name
                             );
-
                         }
 
                         const insideDuration = now - insideSince;
