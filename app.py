@@ -995,8 +995,9 @@ def get_shelter_presence():
         }), 500
 
 
+
 # ========================================
-# 避難者の入退所履歴を保存するAPI
+# 避難者の入退所履歴を保存・人数を更新するAPI
 # ========================================
 
 @app.route('/api/shelter-presence', methods=['POST'])
@@ -1043,59 +1044,25 @@ def update_shelter_presence():
             }), 404
 
         # evacueesにユーザーIDを登録
-        # すでに登録されている場合は重複登録しない
         supabase.table("evacuees").upsert(
             {"evacuee_id": evacuee_id},
             on_conflict="evacuee_id",
             ignore_duplicates=True
         ).execute()
 
-        # このユーザーの最新の入退所履歴を取得
-        history_response = (
-            supabase.table("shelter_history")
-            .select("common_id, action, recorded_at")
-            .eq("evacuee_id", evacuee_id)
-            .order("recorded_at", desc=True)
-            .limit(1)
-            .execute()
-        )
+        # SupabaseのSQL関数を実行
+        # 履歴保存と現在人数の更新をまとめて行う
+        result = supabase.rpc(
+            "update_shelter_presence",
+            {
+                "p_evacuee_id": evacuee_id,
+                "p_common_id": common_id,
+                "p_action": action
+            }
+        ).execute()
 
-        latest_history = (
-            history_response.data[0]
-            if history_response.data else None
-        )
-
-        # 入所の場合
-        if action == "enter":
-
-            # すでに入所中の場合は重複登録しない
-            if latest_history and latest_history["action"] == "enter":
-                return jsonify({
-                    "success": False,
-                    "message": "すでに入所中です。"
-                }), 409
-
-        # 退所の場合
-        else:
-
-            # 入所履歴がない、または別の避難所の場合は拒否
-            if (
-                not latest_history
-                or latest_history["action"] != "enter"
-                or latest_history["common_id"] != common_id
-            ):
-                return jsonify({
-                    "success": False,
-                    "message": "退所できる状態ではありません。"
-                }), 409
-
-        # 入退所履歴を保存
-        supabase.table("shelter_history").insert({
-            "evacuee_id": evacuee_id,
-            "common_id": common_id,
-            "action": action,
-            "recorded_at": datetime.now(timezone.utc).isoformat()
-        }).execute()
+        # 更新結果を取得
+        result_data = result.data
 
         return jsonify({
             "success": True,
@@ -1103,15 +1070,16 @@ def update_shelter_presence():
                 "入所を記録しました。"
                 if action == "enter"
                 else "退所を記録しました。"
-            )
+            ),
+            "current_people": result_data["current_people"]
         })
 
     except Exception as error:
-        print("入退所履歴保存エラー:", error)
+        print("入退所履歴・人数更新エラー:", error)
 
         return jsonify({
             "success": False,
-            "message": "入退所履歴の保存に失敗しました。"
+            "message": "入退所履歴または人数の更新に失敗しました。"
         }), 500
 
 
